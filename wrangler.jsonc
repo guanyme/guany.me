@@ -6,6 +6,7 @@
   "main": "./src/worker.ts",
   "workers_dev": false,
   "preview_urls": true,
+  "routes": [{ "pattern": "guany.me", "custom_domain": true }],
   "vars": { "GITHUB_OWNER": "guanyme" },
   "observability": {
     "enabled": true,

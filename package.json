@@ -14,7 +14,8 @@
     "start:node": "node .output/server/index.mjs",
     "preview": "wrangler dev --persist-to .wrangler/state",
     "deploy": "pnpm run build && wrangler deploy",
-    "typecheck": "paraglide-js compile && tsc --noEmit",
+    "typecheck": "paraglide-js compile && pnpm run worker:types && tsc --noEmit",
+    "worker:types": "mkdir -p .wrangler && wrangler types .wrangler/worker-configuration.d.ts --include-main-module false",
     "test:routes": "node --test tests/worker-routes.test.mjs",
     "lint": "oxlint src tests",
     "format": "oxfmt ."
