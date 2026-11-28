@@ -320,16 +320,36 @@ for (const scenario of cases) {
   })
 }
 
-test('direct project search links preserve literal numeric keywords', async () => {
-  for (const keyword of ['123', '1e3', '9007199254740993']) {
-    const response = await fetch(new URL(`/projects?keyword=${keyword}`, origin), {
-      headers: { 'Accept-Language': 'en' },
-    })
+test('direct project search links keep the keyword as literal text', async () => {
+  const keywords = [
+    '123',
+    '1e3',
+    '9007199254740993',
+    'true',
+    'null',
+    '[1]',
+    '{"x":1}',
+    '"guany"',
+    'a&b c',
+  ]
+  const escapeHtml = (value) =>
+    value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+  const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
-    assert.equal(response.status, 200)
+  for (const keyword of keywords) {
+    const url = new URL('/projects', origin)
+    url.searchParams.set('keyword', keyword)
+    const response = await fetch(url, { headers: { 'Accept-Language': 'en' } })
+
+    assert.equal(response.status, 200, keyword)
     assert.match(response.headers.get('content-type') ?? '', /^text\/html\b/)
     const body = await response.text()
-    assert.match(body, new RegExp(`<input(?=[^>]*name="keyword")(?=[^>]*value="${keyword}")`))
+    const value = escapeRegExp(escapeHtml(keyword))
+    assert.match(
+      body,
+      new RegExp(`<input(?=[^>]*name="keyword")(?=[^>]*value="${value}")`),
+      keyword,
+    )
   }
 })
 
