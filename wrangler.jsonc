@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "guany-me",
-  "compatibility_date": "2025-09-02",
+  "compatibility_date": "2026-11-10",
   "compatibility_flags": ["nodejs_compat"],
   "main": "./src/worker.ts",
   "workers_dev": false,
@@ -11,7 +11,7 @@
     "enabled": true,
     "redact_query_string": true,
     "logs": { "enabled": true, "invocation_logs": false },
-    "traces": { "enabled": false },
+    "traces": { "enabled": true },
   },
   "kv_namespaces": [{ "binding": "PUBLIC_DATA_CACHE", "id": "da43633fbc8549658e1fe913700dc23e" }],
   "previews": { "vars": { "GITHUB_OWNER": "guanyme" } },
