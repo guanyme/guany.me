@@ -13,7 +13,19 @@ const config = defineConfig({
     devtools(),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     ...sitePlugins(),
-    tanstackStart(),
+    tanstackStart({
+      pages: [
+        { path: '/uses', prerender: { outputPath: '/__prerender/uses.html' } },
+        {
+          path: '/zh/uses',
+          prerender: {
+            outputPath: '/__prerender/zh/uses.html',
+            headers: { 'Accept-Language': 'zh' },
+          },
+        },
+      ],
+      prerender: { enabled: true, autoStaticPathsDiscovery: false, crawlLinks: false },
+    }),
     viteReact(),
   ],
 })

@@ -62,7 +62,7 @@ function canStore(response: Response) {
   )
 }
 
-function htmlResponse(response: Response, status: 'HIT' | 'MISS') {
+function htmlResponse(response: Response, status: 'HIT' | 'MISS' | 'STATIC') {
   const headers = new Headers(response.headers)
   headers.set('cache-control', browserCache)
   headers.set('vary', languageVary)
@@ -102,9 +102,17 @@ export async function servePublicHtml(
   version: string,
   runtime: RuntimeEnvironment,
   serve: (request: Request, runtime: RuntimeEnvironment) => Promise<Response>,
+  assets: Fetcher,
 ): Promise<Response> {
   const key = version && documentCacheKey(request, version)
   if (!key || !runtime.waitUntil) return serve(request, runtime)
+
+  const pathname = new URL(key.url).pathname
+  if (pathname === '/uses' || pathname === '/zh/uses') {
+    const asset = new URL('/__prerender' + pathname + '.html', key.url)
+    const response = await assets.fetch(new Request(asset)).catch(() => undefined)
+    if (response?.ok) return htmlResponse(response, 'STATIC')
+  }
 
   const cache = await caches.open('public-html').catch(() => undefined)
   if (!cache) return serve(request, runtime)

@@ -167,3 +167,7 @@ export async function getProjectCards(
   }
   return result
 }
+
+export async function getFeaturedProjects(locale: string) {
+  return getProjectCards((await getRepos()).slice(0, 6), locale)
+}

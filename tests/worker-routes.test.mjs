@@ -368,33 +368,24 @@ test('fingerprinted assets stay fresh in the browser', async () => {
   assert.doesNotMatch(avatar.headers.get('cache-control') ?? '', /immutable/)
 })
 
-test('cached HTML keeps language preference and cookies isolated', async () => {
+test('prerendered HTML keeps language preference and cookies isolated', async () => {
   for (const [path, locale] of [
     ['/uses', 'en'],
     ['/zh/uses', 'zh'],
   ]) {
     const url = new URL(path, origin)
     const headers = { 'Accept-Language': locale }
-    let cached
-    for (let attempt = 0; attempt < 20; attempt++) {
-      const response = await fetch(url, { headers })
-      const body = await response.text()
-      assert.equal(response.status, 200)
-      assert.match(body, new RegExp(`<html lang="${locale}"[ >]`))
-      if (response.headers.get('x-html-cache') === 'HIT') {
-        cached = response
-        break
-      }
-      await new Promise((resolve) => setTimeout(resolve, 50))
-    }
-    assert.ok(cached, path)
+    const cached = await fetch(url, { headers })
+    assert.equal(cached.status, 200)
+    assert.equal(cached.headers.get('x-html-cache'), 'STATIC')
+    assert.match(await cached.text(), new RegExp(`<html lang="${locale}"[ >]`))
     assert.equal(cached.headers.get('set-cookie'), null)
     assert.match(cached.headers.get('vary') ?? '', /Accept-Language, Cookie/i)
 
     const preference = await fetch(url, {
       headers: { ...headers, Cookie: `PARAGLIDE_LOCALE=${locale}` },
     })
-    assert.equal(preference.headers.get('x-html-cache'), 'HIT')
+    assert.equal(preference.headers.get('x-html-cache'), 'STATIC')
     const privateRequest = await fetch(url, {
       headers: { ...headers, Cookie: `PARAGLIDE_LOCALE=${locale}; session=sample` },
     })

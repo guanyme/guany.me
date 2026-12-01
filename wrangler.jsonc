@@ -6,9 +6,11 @@
   "main": "./src/worker.ts",
   "workers_dev": false,
   "preview_urls": true,
+  "assets": { "binding": "ASSETS", "run_worker_first": ["/__prerender/*"] },
   "routes": [{ "pattern": "guany.me", "custom_domain": true }],
   "vars": { "GITHUB_OWNER": "guanyme" },
   "version_metadata": { "binding": "WORKER_VERSION" },
+  "triggers": { "crons": ["23 * * * *"] },
   "observability": {
     "enabled": true,
     "redact_query_string": true,
