@@ -342,6 +342,7 @@ test('direct project search links keep the keyword as literal text', async () =>
     const response = await fetch(url, { headers: { 'Accept-Language': 'en' } })
 
     assert.equal(response.status, 200, keyword)
+    assert.equal(response.headers.get('x-html-cache'), null, keyword)
     assert.match(response.headers.get('content-type') ?? '', /^text\/html\b/)
     const body = await response.text()
     const value = escapeRegExp(escapeHtml(keyword))
@@ -351,6 +352,67 @@ test('direct project search links keep the keyword as literal text', async () =>
       keyword,
     )
   }
+})
+
+test('fingerprinted assets stay fresh in the browser', async () => {
+  const home = await fetch(new URL('/uses', origin), { headers: { 'Accept-Language': 'en' } })
+  const html = await home.text()
+  const path = html.match(/href="(\/assets\/[^"]+-[A-Za-z0-9_-]{8}\.css)"/)?.[1]
+  assert.ok(path)
+  const asset = await fetch(new URL(path, origin))
+  assert.equal(asset.status, 200)
+  assert.equal(asset.headers.get('cache-control'), 'public, max-age=31536000, immutable')
+
+  const avatar = await fetch(new URL('/avatar.png', origin))
+  assert.equal(avatar.status, 200)
+  assert.doesNotMatch(avatar.headers.get('cache-control') ?? '', /immutable/)
+})
+
+test('cached HTML keeps language preference and cookies isolated', async () => {
+  for (const [path, locale] of [
+    ['/uses', 'en'],
+    ['/zh/uses', 'zh'],
+  ]) {
+    const url = new URL(path, origin)
+    const headers = { 'Accept-Language': locale }
+    let cached
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const response = await fetch(url, { headers })
+      const body = await response.text()
+      assert.equal(response.status, 200)
+      assert.match(body, new RegExp(`<html lang="${locale}"[ >]`))
+      if (response.headers.get('x-html-cache') === 'HIT') {
+        cached = response
+        break
+      }
+      await new Promise((resolve) => setTimeout(resolve, 50))
+    }
+    assert.ok(cached, path)
+    assert.equal(cached.headers.get('set-cookie'), null)
+    assert.match(cached.headers.get('vary') ?? '', /Accept-Language, Cookie/i)
+
+    const preference = await fetch(url, {
+      headers: { ...headers, Cookie: `PARAGLIDE_LOCALE=${locale}` },
+    })
+    assert.equal(preference.headers.get('x-html-cache'), 'HIT')
+    const privateRequest = await fetch(url, {
+      headers: { ...headers, Cookie: `PARAGLIDE_LOCALE=${locale}; session=sample` },
+    })
+    assert.equal(privateRequest.headers.get('x-html-cache'), null)
+  }
+
+  const redirect = await fetch(new URL('/uses', origin), {
+    redirect: 'manual',
+    headers: { 'Accept-Language': 'zh' },
+  })
+  assert.equal(redirect.status, 307)
+  assert.equal(redirect.headers.get('location'), '/zh/uses')
+  assert.equal(redirect.headers.get('x-html-cache'), null)
+
+  const initial = await fetch(new URL('/zh/uses', origin), { headers: { 'Accept-Language': 'en' } })
+  assert.match(initial.headers.get('set-cookie') ?? '', /^PARAGLIDE_LOCALE=zh/)
+  assert.match(initial.headers.get('cache-control') ?? '', /private, no-store/)
+  assert.equal(initial.headers.get('x-html-cache'), null)
 })
 
 test('the English alias stays English after its redirect', async () => {

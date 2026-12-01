@@ -5,6 +5,8 @@ export interface RuntimeEnvironment {
   GITHUB_OWNER?: string
   GITHUB_TOKEN?: string
   SITE_CONFIG_URL?: string
+  waitUntil?: (task: Promise<unknown>) => void
+  markPublicDataFallback?: () => void
   PUBLIC_DATA_CACHE?: {
     get(key: string, type: 'json'): Promise<unknown>
     put(key: string, value: string): Promise<void>

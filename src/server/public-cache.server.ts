@@ -10,6 +10,7 @@ const maxLocalEntries = 256
 interface CacheEntry {
   value: unknown
   refreshAfter: number
+  fallback?: true
 }
 
 const localEntries = new Map<string, CacheEntry>()
@@ -29,23 +30,33 @@ export async function cachedPublicData<T>({
   schema,
   load,
   fallback,
+  canServeStale,
 }: {
   name: string
   ttl: number
   schema: z.ZodType<T>
   load: () => Promise<T>
   fallback: T
+  canServeStale?: (value: T) => boolean
 }): Promise<T> {
   const key = `public-data:v1:${name}`
-  const binding = getRuntimeEnvironment().PUBLIC_DATA_CACHE
-  const entrySchema = z.object({ value: schema, refreshAfter: z.number() })
+  const { PUBLIC_DATA_CACHE: binding, waitUntil, markPublicDataFallback } = getRuntimeEnvironment()
+  const entrySchema = z.object({
+    value: schema,
+    refreshAfter: z.number(),
+    fallback: z.literal(true).optional(),
+  })
   const readEntry = (input: unknown) => {
     const result = entrySchema.safeParse(input)
     return result.success ? result.data : undefined
   }
   const local = () => readEntry(localEntries.get(key))
+  const valueOf = (entry: ReturnType<typeof local>) => {
+    if ((!entry || entry.fallback) && canServeStale) markPublicDataFallback?.()
+    return entry ? entry.value : fallback
+  }
   const hit = local()
-  if (hit && hit.refreshAfter > Date.now()) return hit.value
+  if (hit && hit.refreshAfter > Date.now()) return valueOf(hit)
 
   let stored
   try {
@@ -56,19 +67,19 @@ export async function cachedPublicData<T>({
   const stale = stored && (!latest || stored.refreshAfter > latest.refreshAfter) ? stored : latest
   if (stale && stale.refreshAfter > Date.now()) {
     remember(key, stale)
-    return stale.value
+    return valueOf(stale)
   }
 
   const running = refreshLeases.get(key)
   if (running && running > Date.now()) {
-    if (stale) return stale.value
+    if (stale) return valueOf(stale)
     // Worker requests cannot await another request's I/O, so wait for plain data to be published.
     while (refreshLeases.get(key) === running && Date.now() < running) {
       await new Promise((done) => setTimeout(done, 50))
       const cached = local()
-      if (cached) return cached.value
+      if (cached) return valueOf(cached)
     }
-    return local()?.value ?? fallback
+    return valueOf(local())
   }
 
   const lease = Date.now() + refreshTimeout
@@ -77,19 +88,32 @@ export async function cachedPublicData<T>({
   }
   refreshLeases.set(key, lease)
 
-  try {
-    const value = await load()
-    const entry = { value, refreshAfter: Date.now() + ttl }
-    if (refreshLeases.get(key) === lease) {
-      remember(key, entry)
-      await binding?.put(key, JSON.stringify(entry)).catch(() => undefined)
+  async function refresh() {
+    try {
+      const value = await load()
+      const entry = { value, refreshAfter: Date.now() + ttl }
+      if (refreshLeases.get(key) === lease) {
+        remember(key, entry)
+        await binding?.put(key, JSON.stringify(entry)).catch(() => undefined)
+      }
+      return value
+    } catch {
+      const entry = {
+        value: stale ? stale.value : fallback,
+        refreshAfter: Date.now() + retryDelay,
+        fallback: stale ? stale.fallback : true,
+      } satisfies NonNullable<ReturnType<typeof local>>
+      if (refreshLeases.get(key) === lease) remember(key, entry)
+      return valueOf(entry)
+    } finally {
+      if (refreshLeases.get(key) === lease) refreshLeases.delete(key)
     }
-    return value
-  } catch {
-    const entry = { value: stale ? stale.value : fallback, refreshAfter: Date.now() + retryDelay }
-    if (refreshLeases.get(key) === lease) remember(key, entry)
-    return entry.value
-  } finally {
-    if (refreshLeases.get(key) === lease) refreshLeases.delete(key)
   }
+
+  if (stale && !stale.fallback && waitUntil && canServeStale?.(stale.value)) {
+    waitUntil(refresh())
+    return stale.value
+  }
+
+  return refresh()
 }

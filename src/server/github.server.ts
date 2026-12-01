@@ -44,6 +44,7 @@ export function getUser(): Promise<GitHubUser | null> {
     ttl: userTtl,
     schema: githubUserSchema.nullable(),
     fallback: null,
+    canServeStale: (user) => user !== null,
     async load() {
       const response = await githubFetch(`/users/${encodeURIComponent(owner)}`)
       if (!response.ok) throw new Error(`GitHub profile returned ${response.status}`)
@@ -59,6 +60,7 @@ export function getRepos(): Promise<GitHubRepo[]> {
     ttl: repoTtl,
     schema: reposSchema,
     fallback: [],
+    canServeStale: (repos) => repos.length > 0,
     async load() {
       const repos: GitHubRepo[] = []
       let page = 1
@@ -99,6 +101,7 @@ export async function getRepoByName(
     ttl: repoTtl,
     schema: repositoryLookupSchema,
     fallback: 'unavailable',
+    canServeStale: (repo) => repo !== null && repo !== 'unavailable',
     async load() {
       const response = await githubFetch(
         `/repos/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`,
@@ -126,6 +129,7 @@ export async function getRepoReadme(
     ttl: readmeTtl,
     schema: readmeSchema,
     fallback: null,
+    canServeStale: (readme) => readme !== null,
     async load() {
       const response = await fetch(`https://raw.githubusercontent.com/${path}/HEAD/${filename}`, {
         signal: AbortSignal.timeout(5_000),
