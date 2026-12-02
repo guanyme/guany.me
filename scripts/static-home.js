@@ -15,28 +15,30 @@
   }
 
   const wallpaper = document.querySelector('[data-home-wallpaper]')
-  async function refreshWallpaper() {
+  async function applyWallpaperPosition(image) {
+    const source = image.src
     try {
-      const query = new URLSearchParams({ locale: wallpaper.dataset.homeWallpaper })
+      const query = new URLSearchParams({ locale: image.dataset.homeWallpaper })
       const response = await fetch('/api/hero-background?' + query)
       if (response.status !== 200) return
-      const { url, position } = await response.json()
-      if (wallpaper.src !== url) {
-        const next = new Image()
-        next.fetchPriority = 'low'
-        next.src = url
-        await next.decode()
-        wallpaper.src = url
-      }
-      wallpaper.style.objectPosition = position
-      wallpaper.hidden = false
+      const { position } = await response.json()
+      if (image.src === source) image.style.objectPosition = position
     } catch {
-      // Keep the prerendered wallpaper when the latest one is unavailable.
+      // The image remains visible with its default position.
     }
   }
   if (wallpaper) {
-    if (window.requestIdleCallback) window.requestIdleCallback(refreshWallpaper, { timeout: 2000 })
-    else setTimeout(refreshWallpaper, 100)
+    const fallback = wallpaper.dataset.homeWallpaperFallback
+    const fallbackPosition = wallpaper.style.objectPosition
+    function useFallback() {
+      wallpaper.style.objectPosition = fallbackPosition
+      if (fallback) wallpaper.src = fallback
+    }
+    if (wallpaper.complete && !wallpaper.naturalWidth) useFallback()
+    else {
+      wallpaper.addEventListener('error', useFallback, { once: true })
+      void applyWallpaperPosition(wallpaper)
+    }
   }
 
   function applyTheme(theme) {

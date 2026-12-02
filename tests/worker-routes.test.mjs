@@ -548,6 +548,8 @@ test('homepage renders the profile and localized projects without router hydrati
     assert.match(html, /data-home-theme/)
     assert.match(html, /<button\b(?=[^>]*\bpopovertarget=)(?=[^>]*\bdata-home-menu=)/i)
     assert.match(main, new RegExp(`<img\\b[^>]*data-home-wallpaper="${locale}"`))
+    assert.ok(main.includes(`src="/api/hero-background?locale=${locale}&amp;format=image"`))
+    assert.doesNotMatch(main, /\bsrc="https:\/\/www\.bing\.com\//)
 
     const etag = response.headers.get('etag')
     assert.ok(etag)

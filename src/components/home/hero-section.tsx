@@ -19,9 +19,9 @@ export function HeroSection({
   return (
     <section className="relative">
       <img
-        src={backgroundUrl}
-        hidden={!backgroundUrl}
+        src={'/api/hero-background?' + new URLSearchParams({ locale, format: 'image' })}
         data-home-wallpaper={locale}
+        data-home-wallpaper-fallback={backgroundUrl}
         alt=""
         fetchPriority="low"
         decoding="async"
