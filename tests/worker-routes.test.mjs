@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { get as httpGet } from 'node:http'
+import { get as httpsGet } from 'node:https'
 import { test } from 'node:test'
 
 const origin = process.env.WORKER_PREVIEW_URL ?? 'http://127.0.0.1:4179'
@@ -37,9 +39,10 @@ const cases = [
     location: '/zh',
   },
   {
-    name: 'explicit locale response and cookie',
+    name: 'the Chinese homepage records a preference for an English browser',
     path: '/zh',
     status: 200,
+    language: 'en',
     htmlLang: 'zh',
     setCookie: 'PARAGLIDE_LOCALE=zh',
     body: /<h1[^>]*>Guany<\/h1>/,
@@ -319,6 +322,22 @@ for (const scenario of cases) {
     }
   })
 }
+
+test('the Chinese homepage honors the path without storing a language preference', async () => {
+  const url = new URL('/zh', origin)
+  const get = url.protocol === 'https:' ? httpsGet : httpGet
+  for (const headers of [{}, { Cookie: 'PARAGLIDE_LOCALE=en' }]) {
+    const response = await new Promise((resolve, reject) =>
+      get(url, { headers }, resolve).on('error', reject),
+    )
+    assert.equal(response.statusCode, 200)
+    assert.equal(response.headers['set-cookie'], undefined)
+    let html = ''
+    for await (const chunk of response.setEncoding('utf8')) html += chunk
+    assert.match(html, /<html lang="zh"[ >]/)
+    assert.match(html, /<h1[^>]*>Guany<\/h1>/)
+  }
+})
 
 test('direct project search links keep the keyword as literal text', async () => {
   const keywords = [

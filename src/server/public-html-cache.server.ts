@@ -34,11 +34,13 @@ function documentCacheKey(request: Request, version: string) {
   if (!publicPages.has(path)) return
 
   const locale = chinese ? 'zh' : baseLocale
-  const cookie = headers.get('cookie')
+  const cookie = headers.get('cookie')?.trim()
+  const chineseHomeWithoutLanguage = url.pathname === '/zh' && !headers.has('accept-language')
   if (
     cookie
-      ? cookie.trim() !== `${cookieName}=${locale}`
-      : (extractLocaleFromHeader(request) ?? baseLocale) !== locale
+      ? cookie !== `${cookieName}=${locale}` &&
+        !(chineseHomeWithoutLanguage && cookie === `${cookieName}=${baseLocale}`)
+      : !chineseHomeWithoutLanguage && (extractLocaleFromHeader(request) ?? baseLocale) !== locale
   )
     return
 
