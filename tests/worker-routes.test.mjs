@@ -546,7 +546,8 @@ test('homepage renders the profile and localized projects without router hydrati
     assert.match(html, /rel="preload" as="style" href="\/assets\/[^"]+\.css"/)
     assert.match(html, /requestIdleCallback\(load/)
     assert.match(html, /data-home-theme/)
-    assert.match(html, /popovertarget=/i)
+    assert.match(html, /<button\b(?=[^>]*\bpopovertarget=)(?=[^>]*\bdata-home-menu=)/i)
+    assert.match(main, new RegExp(`<img\\b[^>]*data-home-wallpaper="${locale}"`))
 
     const etag = response.headers.get('etag')
     assert.ok(etag)
@@ -562,4 +563,9 @@ test('homepage renders the profile and localized projects without router hydrati
     assert.equal(privateRequest.headers.get('x-html-cache'), null)
     assert.match(privateRequest.headers.get('cache-control') ?? '', /private, no-store/)
   }
+})
+
+test('homepage wallpaper endpoint accepts only supported locales', async () => {
+  const invalid = await fetch(new URL('/api/hero-background?locale=invalid', origin))
+  assert.equal(invalid.status, 400)
 })

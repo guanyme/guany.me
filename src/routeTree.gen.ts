@@ -15,6 +15,7 @@ import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123LocaleChar125RouteImport } from './routes/{-$locale}'
+import { Route as ApiHeroBackgroundRouteImport } from './routes/api/hero-background'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125UsesRouteImport } from './routes/{-$locale}/uses'
 import { Route as Char123LocaleChar125UsesDotmdRouteImport } from './routes/{-$locale}/uses[.]md'
@@ -56,6 +57,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const Char123LocaleChar125Route = Char123LocaleChar125RouteImport.update({
   id: '/{-$locale}',
   path: '/{-$locale}',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHeroBackgroundRoute = ApiHeroBackgroundRouteImport.update({
+  id: '/api/hero-background',
+  path: '/api/hero-background',
   getParentRoute: () => rootRouteImport,
 } as any)
 const Char123LocaleChar125IndexRoute =
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/api/hero-background': typeof ApiHeroBackgroundRoute
   '/{-$locale}/uses': typeof Char123LocaleChar125UsesRoute
   '/{-$locale}/uses.md': typeof Char123LocaleChar125UsesDotmdRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
@@ -153,6 +160,7 @@ export interface FileRoutesByTo {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/api/hero-background': typeof ApiHeroBackgroundRoute
   '/{-$locale}/uses': typeof Char123LocaleChar125UsesRoute
   '/{-$locale}/uses.md': typeof Char123LocaleChar125UsesDotmdRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/robots.txt': typeof RobotsDottxtRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{-$locale}': typeof Char123LocaleChar125RouteWithChildren
+  '/api/hero-background': typeof ApiHeroBackgroundRoute
   '/{-$locale}/uses': typeof Char123LocaleChar125UsesRoute
   '/{-$locale}/uses.md': typeof Char123LocaleChar125UsesDotmdRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
@@ -196,6 +205,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/{-$locale}'
+    | '/api/hero-background'
     | '/{-$locale}/uses'
     | '/{-$locale}/uses.md'
     | '/{-$locale}/'
@@ -215,6 +225,7 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/robots.txt'
     | '/sitemap.xml'
+    | '/api/hero-background'
     | '/{-$locale}/uses'
     | '/{-$locale}/uses.md'
     | '/{-$locale}'
@@ -235,6 +246,7 @@ export interface FileRouteTypes {
     | '/robots.txt'
     | '/sitemap.xml'
     | '/{-$locale}'
+    | '/api/hero-background'
     | '/{-$locale}/uses'
     | '/{-$locale}/uses.md'
     | '/{-$locale}/'
@@ -256,6 +268,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char123LocaleChar125Route: typeof Char123LocaleChar125RouteWithChildren
+  ApiHeroBackgroundRoute: typeof ApiHeroBackgroundRoute
   ApiBingWallpaperRoute: typeof ApiBingWallpaperRoute
   ApiGithubReposRoute: typeof ApiGithubReposRoute
   ApiGithubUserRoute: typeof ApiGithubUserRoute
@@ -304,6 +317,13 @@ declare module '@tanstack/react-router' {
       path: '/{-$locale}'
       fullPath: '/{-$locale}'
       preLoaderRoute: typeof Char123LocaleChar125RouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hero-background': {
+      id: '/api/hero-background'
+      path: '/api/hero-background'
+      fullPath: '/api/hero-background'
+      preLoaderRoute: typeof ApiHeroBackgroundRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/{-$locale}/': {
@@ -427,6 +447,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char123LocaleChar125Route: Char123LocaleChar125RouteWithChildren,
+  ApiHeroBackgroundRoute: ApiHeroBackgroundRoute,
   ApiBingWallpaperRoute: ApiBingWallpaperRoute,
   ApiGithubReposRoute: ApiGithubReposRoute,
   ApiGithubUserRoute: ApiGithubUserRoute,

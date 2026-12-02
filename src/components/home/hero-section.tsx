@@ -18,16 +18,16 @@ export function HeroSection({
 }: HeroSectionProps) {
   return (
     <section className="relative">
-      {backgroundUrl && (
-        <img
-          src={backgroundUrl}
-          alt=""
-          fetchPriority="low"
-          decoding="async"
-          className="absolute inset-0 size-full object-cover"
-          style={{ objectPosition: backgroundPosition }}
-        />
-      )}
+      <img
+        src={backgroundUrl}
+        hidden={!backgroundUrl}
+        data-home-wallpaper={locale}
+        alt=""
+        fetchPriority="low"
+        decoding="async"
+        className="absolute inset-0 size-full object-cover"
+        style={{ objectPosition: backgroundPosition }}
+      />
       <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/30 to-background/95" />
 
       <div className="relative z-10 flex min-h-125 items-center justify-center px-5 py-20">

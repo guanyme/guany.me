@@ -19,6 +19,7 @@ export function HomeMenu({
       <button
         type="button"
         popoverTarget={id}
+        data-home-menu
         aria-label={label}
         className={
           iconOnly
@@ -31,7 +32,7 @@ export function HomeMenu({
       <div
         id={id}
         popover="auto"
-        className="fixed top-14 right-4 left-auto m-0 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md supports-[right:anchor(right)]:right-[anchor(right)] supports-[top:anchor(bottom)]:top-[anchor(bottom)]"
+        className="fixed inset-auto top-14 right-4 m-0 min-w-32 rounded-md border bg-popover p-1 text-popover-foreground shadow-md"
       >
         {children}
       </div>

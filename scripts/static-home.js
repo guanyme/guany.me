@@ -4,6 +4,41 @@
   const toggle = document.querySelector('[data-home-theme]')
   const header = document.querySelector('header')
 
+  for (const trigger of document.querySelectorAll('[data-home-menu]')) {
+    const menu = document.getElementById(trigger.getAttribute('popovertarget'))
+    menu?.addEventListener('beforetoggle', (event) => {
+      if (event.newState !== 'open') return
+      const anchor = trigger.getBoundingClientRect()
+      menu.style.top = `${anchor.bottom + 4}px`
+      menu.style.right = `${document.documentElement.clientWidth - anchor.right}px`
+    })
+  }
+
+  const wallpaper = document.querySelector('[data-home-wallpaper]')
+  async function refreshWallpaper() {
+    try {
+      const query = new URLSearchParams({ locale: wallpaper.dataset.homeWallpaper })
+      const response = await fetch('/api/hero-background?' + query)
+      if (response.status !== 200) return
+      const { url, position } = await response.json()
+      if (wallpaper.src !== url) {
+        const next = new Image()
+        next.fetchPriority = 'low'
+        next.src = url
+        await next.decode()
+        wallpaper.src = url
+      }
+      wallpaper.style.objectPosition = position
+      wallpaper.hidden = false
+    } catch {
+      // Keep the prerendered wallpaper when the latest one is unavailable.
+    }
+  }
+  if (wallpaper) {
+    if (window.requestIdleCallback) window.requestIdleCallback(refreshWallpaper, { timeout: 2000 })
+    else setTimeout(refreshWallpaper, 100)
+  }
+
   function applyTheme(theme) {
     root.classList.toggle('dark', theme === 'dark')
     root.classList.toggle('light', theme === 'light')
