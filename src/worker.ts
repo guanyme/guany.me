@@ -1,4 +1,3 @@
-import { serve } from './server'
 import { servePublicHtml } from '#/server/public-html-cache.server'
 import { withRuntimeEnvironment } from '#/server/runtime-environment.server'
 
@@ -10,7 +9,13 @@ function serveWebsite(request: Request, env: WorkerEnv, ctx: ExecutionContext) {
     return new Response(null, { status: 404 })
   }
   const runtime = { ...env, waitUntil: (task: Promise<unknown>) => ctx.waitUntil(task) }
-  return servePublicHtml(request, env.WORKER_VERSION.id, runtime, serve, env.ASSETS)
+  return servePublicHtml(
+    request,
+    env.WORKER_VERSION.id,
+    runtime,
+    async (request, runtime) => (await import('./server')).serve(request, runtime),
+    env.ASSETS,
+  )
 }
 
 export default {

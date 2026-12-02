@@ -9,7 +9,7 @@ const publicPages = new Set([
   '/uses',
   ...docsConfig.flatMap(({ items }) => items.map(({ slug }) => '/docs/' + slug)),
 ])
-const browserCache = 'private, max-age=0, must-revalidate'
+const browserCache = 'public, max-age=0, must-revalidate, no-transform'
 const languageVary = 'Accept-Language, Cookie'
 const maxHtmlBytes = 1024 * 1024
 
@@ -19,13 +19,12 @@ function documentCacheKey(request: Request, version: string) {
   const accept = headers.get('accept')
   const url = new URL(request.url)
   if (
-    request.method !== 'GET' ||
+    !['GET', 'HEAD'].includes(request.method) ||
     url.search ||
     headers.has('authorization') ||
     headers.has('range') ||
     (destination && destination !== 'document') ||
-    (accept && !/text\/html|\*\/\*/i.test(accept)) ||
-    /\b(?:no-cache|no-store|max-age\s*=\s*0)\b/i.test(headers.get('cache-control') ?? '')
+    (accept && !/text\/html|\*\/\*/i.test(accept))
   ) {
     return
   }
@@ -73,6 +72,22 @@ function htmlResponse(response: Response, status: 'HIT' | 'MISS' | 'STATIC') {
   return new Response(response.body, { status: response.status, headers })
 }
 
+async function serveUncached(
+  request: Request,
+  runtime: RuntimeEnvironment,
+  serve: (request: Request, runtime: RuntimeEnvironment) => Promise<Response>,
+) {
+  const response = await serve(request, runtime)
+  if (!response.headers.get('content-type')?.startsWith('text/html')) return response
+  const headers = new Headers(response.headers)
+  headers.set('cache-control', 'private, no-store, no-transform')
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
 async function storeHtml(cache: Cache, key: Request, response: Response, mayStore: () => boolean) {
   if (!response.body) return
   const reader = response.body.getReader()
@@ -108,18 +123,30 @@ export async function servePublicHtml(
   assets: Fetcher,
 ): Promise<Response> {
   const key = version && documentCacheKey(request, version)
-  if (!key || !runtime.waitUntil) return serve(request, runtime)
+  if (!key || !runtime.waitUntil) return serveUncached(request, runtime, serve)
 
   const pathname = new URL(key.url).pathname
   const assetPath = publicDocumentAsset(pathname)
   if (assetPath) {
     const asset = new URL(assetPath, key.url)
-    const response = await assets.fetch(new Request(asset)).catch(() => undefined)
-    if (response?.ok) return htmlResponse(response, 'STATIC')
+    const headers = new Headers()
+    const assetEtag = request.headers.get('if-none-match')
+    if (assetEtag) headers.set('if-none-match', assetEtag)
+    const response = await assets
+      .fetch(new Request(asset, { method: request.method, headers }))
+      .catch(() => undefined)
+    if (response?.ok || response?.status === 304) return htmlResponse(response, 'STATIC')
+  }
+
+  if (
+    request.method === 'HEAD' ||
+    /\b(?:no-cache|no-store|max-age\s*=\s*0)\b/i.test(request.headers.get('cache-control') ?? '')
+  ) {
+    return serveUncached(request, runtime, serve)
   }
 
   const cache = await caches.open('public-html').catch(() => undefined)
-  if (!cache) return serve(request, runtime)
+  if (!cache) return serveUncached(request, runtime, serve)
   const hit = await cache.match(key).catch(() => undefined)
   if (hit) return htmlResponse(hit, 'HIT')
 
@@ -130,7 +157,16 @@ export async function servePublicHtml(
       dataAvailable = false
     },
   })
-  if (!canStore(response)) return response
+  if (!canStore(response)) {
+    const headers = new Headers(response.headers)
+    const cacheControl = headers.get('cache-control') ?? 'private, no-store'
+    headers.set('cache-control', `${cacheControl}, no-transform`)
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    })
+  }
   runtime.waitUntil(
     storeHtml(cache, key, response.clone(), () => dataAvailable).catch(() => undefined),
   )

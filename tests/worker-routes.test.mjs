@@ -381,6 +381,10 @@ test('direct project search links keep the keyword as literal text', async () =>
 test('fingerprinted assets stay fresh in the browser', async () => {
   const home = await fetch(new URL('/uses', origin), { headers: { 'Accept-Language': 'en' } })
   const html = await home.text()
+  const preload = html.match(/<link rel="preload" as="style" href="([^"]+)"/)
+  assert.ok(preload)
+  const stylesheet = html.indexOf(`<link rel="stylesheet" href="${preload[1]}"`)
+  assert.ok(stylesheet > html.indexOf(preload[0]))
   const path = html.match(/href="(\/assets\/[^"]+-[A-Za-z0-9_-]{8}\.css)"/)?.[1]
   assert.ok(path)
   const asset = await fetch(new URL(path, origin))
@@ -394,6 +398,8 @@ test('fingerprinted assets stay fresh in the browser', async () => {
 
 test('prerendered HTML keeps language preference and cookies isolated', async () => {
   for (const [path, locale] of [
+    ['/', 'en'],
+    ['/zh', 'zh'],
     ['/uses', 'en'],
     ['/zh/uses', 'zh'],
   ]) {
@@ -404,6 +410,10 @@ test('prerendered HTML keeps language preference and cookies isolated', async ()
     assert.equal(cached.headers.get('x-html-cache'), 'STATIC')
     assert.match(await cached.text(), new RegExp(`<html lang="${locale}"[ >]`))
     assert.equal(cached.headers.get('set-cookie'), null)
+    assert.match(
+      cached.headers.get('cache-control') ?? '',
+      /^public, max-age=0, must-revalidate, no-transform$/,
+    )
     assert.match(cached.headers.get('vary') ?? '', /Accept-Language, Cookie/i)
 
     const preference = await fetch(url, {
@@ -414,6 +424,7 @@ test('prerendered HTML keeps language preference and cookies isolated', async ()
       headers: { ...headers, Cookie: `PARAGLIDE_LOCALE=${locale}; session=sample` },
     })
     assert.equal(privateRequest.headers.get('x-html-cache'), null)
+    assert.match(privateRequest.headers.get('cache-control') ?? '', /private, no-store/)
   }
 
   const redirect = await fetch(new URL('/uses', origin), {
@@ -489,4 +500,66 @@ test('the English docs index alias reaches the English document in one redirect'
   })
   assert.equal(document.status, 200)
   assert.match(await document.text(), /<html lang="en"[ >]/)
+})
+
+test('homepage renders the profile and localized projects without router hydration', async () => {
+  const snapshot = JSON.parse(
+    await readFile(
+      new URL('../content/home-snapshot.generated.json', import.meta.url),
+      'utf8',
+    ).catch(() => readFile(new URL('../content/home-snapshot.json', import.meta.url), 'utf8')),
+  )
+
+  for (const [path, locale] of [
+    ['/', 'en'],
+    ['/zh', 'zh'],
+  ]) {
+    const headers = { 'Accept-Language': locale }
+    const response = await fetch(new URL(path, origin), { headers })
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('x-html-cache'), 'STATIC')
+    assert.equal(response.headers.get('set-cookie'), null)
+    const html = await response.text()
+    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]
+    assert.ok(main)
+    if (snapshot.profile.bio) assert.ok(main.includes(snapshot.profile.bio))
+    for (const project of snapshot[locale]) {
+      assert.ok(main.includes(project.name), project.name)
+      const description = project.tagline ?? project.description
+      if (description)
+        assert.ok(
+          main.includes(
+            description
+              .replaceAll('&', '&amp;')
+              .replaceAll('<', '&lt;')
+              .replaceAll('>', '&gt;')
+              .replaceAll('"', '&quot;')
+              .replaceAll("'", '&#x27;'),
+          ),
+        )
+    }
+    assert.doesNotMatch(
+      html,
+      /modulepreload|data-tsr-stream-part|\$tsr-stream-boundary|type="module"[^>]+src=/,
+    )
+    assert.doesNotMatch(main, /animate-pulse/)
+    assert.match(html, /rel="preload" as="style" href="\/assets\/[^"]+\.css"/)
+    assert.match(html, /requestIdleCallback\(load/)
+    assert.match(html, /data-home-theme/)
+    assert.match(html, /popovertarget=/i)
+
+    const etag = response.headers.get('etag')
+    assert.ok(etag)
+    const conditional = await fetch(new URL(path, origin), {
+      headers: { ...headers, 'If-None-Match': etag },
+    })
+    assert.equal(conditional.status, 304)
+    assert.equal(conditional.headers.get('x-html-cache'), 'STATIC')
+    const privateRequest = await fetch(new URL(path, origin), {
+      headers: { ...headers, Cookie: 'session=sample', 'If-None-Match': etag },
+    })
+    assert.equal(privateRequest.status, 200)
+    assert.equal(privateRequest.headers.get('x-html-cache'), null)
+    assert.match(privateRequest.headers.get('cache-control') ?? '', /private, no-store/)
+  }
 })

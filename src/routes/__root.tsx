@@ -4,6 +4,7 @@ import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { ThemeProvider, useTheme } from 'next-themes'
 import { useEffect } from 'react'
 import { THEME_COLOR } from '#/lib/site'
+import { idleWebAnalytics } from '#/lib/web-analytics'
 import { m } from '#/paraglide/messages.js'
 import { baseLocale, isLocale } from '#/paraglide/runtime.js'
 import '@fontsource-variable/inter'
@@ -18,6 +19,7 @@ export const Route = createRootRoute({
       { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
     ],
     links: [
+      { rel: 'preload', as: 'style', href: appCss },
       { rel: 'stylesheet', href: appCss },
       { rel: 'manifest', href: '/manifest.webmanifest' },
       { rel: 'icon', href: '/favicon.ico' },
@@ -55,6 +57,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           content={THEME_COLOR.light}
         />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content={THEME_COLOR.dark} />
+        <script>{idleWebAnalytics}</script>
       </head>
       <body>
         <ThemeProvider

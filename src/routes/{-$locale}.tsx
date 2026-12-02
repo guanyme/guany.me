@@ -1,5 +1,6 @@
-import { Link, Outlet, createFileRoute } from '@tanstack/react-router'
+import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { Languages } from 'lucide-react'
+import { HomeMenu, homeMenuLink } from '#/components/home/home-menu'
 import { SiteHeader } from '#/components/layout/site-header'
 import { Button } from '#/components/ui/button'
 import {
@@ -10,7 +11,14 @@ import {
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
 import { m } from '#/paraglide/messages.js'
-import { baseLocale, isLocale, locales, setLocale } from '#/paraglide/runtime.js'
+import {
+  baseLocale,
+  cookieMaxAge,
+  cookieName,
+  isLocale,
+  locales,
+  setLocale,
+} from '#/paraglide/runtime.js'
 
 export const Route = createFileRoute('/{-$locale}')({
   params: {
@@ -25,6 +33,7 @@ export const Route = createFileRoute('/{-$locale}')({
 
 function LocaleLayout() {
   const { locale } = Route.useRouteContext()
+  const isHome = useLocation({ select: ({ pathname }) => pathname === '/' || pathname === '/zh' })
 
   return (
     <div className="flex min-h-full flex-col">
@@ -37,53 +46,80 @@ function LocaleLayout() {
       <SiteHeader
         locale={locale}
         languageSwitch={
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button variant="ghost" size="icon" aria-label={m.nav_language({}, { locale })} />
-              }
+          isHome ? (
+            <HomeMenu
+              label={m.nav_language({}, { locale })}
+              trigger={<Languages aria-hidden />}
+              iconOnly
             >
-              <Languages aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuGroup>
-                {locales.map((language) => {
-                  const isCurrent = language === locale
+              {locales.map((language) => (
+                <a
+                  key={language}
+                  href={`/${language}`}
+                  data-home-language={language === baseLocale ? '/' : `/${language}`}
+                  data-home-language-cookie={`${cookieName}=${language}; path=/; max-age=${cookieMaxAge}; SameSite=Lax`}
+                  lang={language}
+                  aria-current={language === locale ? 'page' : undefined}
+                  className={homeMenuLink}
+                >
+                  {m.language_name({}, { locale: language })}
+                </a>
+              ))}
+            </HomeMenu>
+          ) : (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <Button variant="ghost" size="icon" aria-label={m.nav_language({}, { locale })} />
+                }
+              >
+                <Languages aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuGroup>
+                  {locales.map((language) => {
+                    const isCurrent = language === locale
 
-                  return (
-                    <DropdownMenuItem
-                      key={language}
-                      lang={language}
-                      aria-current={isCurrent ? 'true' : undefined}
-                      className={isCurrent ? 'font-medium' : undefined}
-                      render={
-                        isCurrent ? undefined : (
-                          <Link
-                            to="."
-                            params={(params) => ({
-                              ...params,
-                              locale: language === baseLocale ? undefined : language,
-                            })}
-                            search
-                            hash
-                            replace
-                            preload={false}
-                            onClick={(event) => {
-                              if (event.metaKey || event.altKey || event.ctrlKey || event.shiftKey)
-                                return
-                              void setLocale(language, { reload: false })
-                            }}
-                          />
-                        )
-                      }
-                    >
-                      {m.language_name({}, { locale: language })}
-                    </DropdownMenuItem>
-                  )
-                })}
-              </DropdownMenuGroup>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                    return (
+                      <DropdownMenuItem
+                        key={language}
+                        lang={language}
+                        aria-current={isCurrent ? 'true' : undefined}
+                        className={isCurrent ? 'font-medium' : undefined}
+                        render={
+                          isCurrent ? undefined : (
+                            <Link
+                              to="."
+                              params={(params) => ({
+                                ...params,
+                                locale: language === baseLocale ? undefined : language,
+                              })}
+                              search
+                              hash
+                              replace
+                              preload={false}
+                              onClick={(event) => {
+                                if (
+                                  event.metaKey ||
+                                  event.altKey ||
+                                  event.ctrlKey ||
+                                  event.shiftKey
+                                )
+                                  return
+                                void setLocale(language, { reload: false })
+                              }}
+                            />
+                          )
+                        }
+                      >
+                        {m.language_name({}, { locale: language })}
+                      </DropdownMenuItem>
+                    )
+                  })}
+                </DropdownMenuGroup>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )
         }
       />
       <main id="main-content" tabIndex={-1} className="flex-1 pt-16">

@@ -4,7 +4,7 @@ import { m } from '#/paraglide/messages.js'
 import type { Locale } from '#/paraglide/runtime.js'
 import { Button } from './ui/button'
 
-export function ModeToggle({ locale }: { locale: Locale }) {
+export function ModeToggle({ locale, ...props }: { locale: Locale; 'data-home-theme'?: true }) {
   const { resolvedTheme, setTheme } = useTheme()
 
   function toggleDark(event: React.MouseEvent<HTMLButtonElement>) {
@@ -75,6 +75,7 @@ export function ModeToggle({ locale }: { locale: Locale }) {
       className="size-8"
       title={m.nav_toggle_theme({}, { locale })}
       onClick={toggleDark}
+      {...props}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"

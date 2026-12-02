@@ -3,6 +3,7 @@ import { Link, useLocation } from '@tanstack/react-router'
 import { siteUrl } from '#/lib/site'
 import { m } from '#/paraglide/messages.js'
 import { baseLocale, deLocalizeUrl, type Locale } from '#/paraglide/runtime.js'
+import { HomeMenu, homeMenuLink } from '#/components/home/home-menu'
 import { ModeToggle } from '#/components/mode-toggle'
 import { MobileNav } from '#/components/docs/mobile-nav'
 import { Button, buttonVariants } from '#/components/ui/button'
@@ -28,6 +29,7 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
   })
   const params = { locale: locale === baseLocale ? undefined : locale }
   const messageOptions = { locale }
+  const isHome = pathname === '/'
   const isDocsPage = pathname === '/docs' || pathname.startsWith('/docs/')
   const iconLink = buttonVariants({ variant: 'ghost', size: 'icon' })
   const mobileLink = cn(iconLink, 'size-8 sm:hidden')
@@ -53,6 +55,7 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
             to="/{-$locale}"
             params={params}
             hash=""
+            reloadDocument
             aria-label={m.metadata_site_title({}, messageOptions)}
             className="group flex items-center gap-3"
           >
@@ -97,19 +100,7 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
             <Wrench className="size-4" />
             {m.uses_title({}, messageOptions)}
           </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger className="hidden items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground sm:flex">
-              <Bot className="size-4" />
-              {m.nav_llm({}, messageOptions)}
-              <ChevronDown className="size-3.5" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem render={<a href="/llms.txt" />}>llms.txt</DropdownMenuItem>
-              <DropdownMenuItem render={<a href="/llms-full.txt" />}>
-                llms-full.txt
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <SiteDocumentsMenu locale={locale} native={isHome} />
 
           <div
             className="flex min-w-0 items-center gap-1 max-sm:scroll-px-1 max-sm:[scrollbar-width:thin] max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:p-1"
@@ -146,26 +137,7 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
             >
               <Wrench className="size-4.5" />
             </Link>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8 sm:hidden"
-                    aria-label={m.nav_llm({}, messageOptions)}
-                  />
-                }
-              >
-                <Bot className="size-4.5" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem render={<a href="/llms.txt" />}>llms.txt</DropdownMenuItem>
-                <DropdownMenuItem render={<a href="/llms-full.txt" />}>
-                  llms-full.txt
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <SiteDocumentsMenu locale={locale} native={isHome} mobile />
 
             <a
               href="https://x.com/guanyme"
@@ -195,10 +167,74 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
               </svg>
             </a>
             {languageSwitch}
-            <ModeToggle locale={locale} />
+            <ModeToggle locale={locale} data-home-theme={isHome ? true : undefined} />
           </div>
         </nav>
       </div>
     </header>
+  )
+}
+
+const documents = ['/llms.txt', '/llms-full.txt']
+
+function SiteDocumentsMenu({
+  locale,
+  native,
+  mobile = false,
+}: {
+  locale: Locale
+  native: boolean
+  mobile?: boolean
+}) {
+  const label = m.nav_llm({}, { locale })
+  const visibility = mobile ? 'sm:hidden' : 'hidden sm:block'
+  const icon = (
+    <>
+      <Bot className={mobile ? 'size-4.5' : 'size-4'} aria-hidden />
+      {!mobile && (
+        <>
+          {label}
+          <ChevronDown className="size-3.5" aria-hidden />
+        </>
+      )}
+    </>
+  )
+  if (native) {
+    return (
+      <div className={visibility}>
+        <HomeMenu label={label} trigger={icon} iconOnly={mobile}>
+          {documents.map((href) => (
+            <a key={href} href={href} className={homeMenuLink}>
+              {href.slice(1)}
+            </a>
+          ))}
+        </HomeMenu>
+      </div>
+    )
+  }
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        className={
+          mobile
+            ? undefined
+            : 'hidden items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground sm:flex'
+        }
+        render={
+          mobile ? (
+            <Button variant="ghost" size="icon" className="size-8 sm:hidden" aria-label={label} />
+          ) : undefined
+        }
+      >
+        {icon}
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align={mobile ? 'end' : 'start'}>
+        {documents.map((href) => (
+          <DropdownMenuItem key={href} render={<a href={href} />}>
+            {href.slice(1)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   )
 }
