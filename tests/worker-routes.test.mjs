@@ -550,6 +550,14 @@ test('homepage renders the profile and localized projects without router hydrati
     assert.match(main, new RegExp(`<img\\b[^>]*data-home-wallpaper="${locale}"`))
     assert.ok(main.includes(`src="/api/hero-background?locale=${locale}&amp;format=image"`))
     assert.match(main, /srcSet="[^"]+width=800 800w,[^"]+width=1280 1280w,[^"]+width=1920 1920w"/i)
+    const mobileSource = main.match(/<picture><source\b[^>]*>/i)?.[0]
+    assert.ok(mobileSource)
+    assert.match(
+      mobileSource,
+      /media="\(max-width: 767px\), \(max-width: 1023px\) and \(pointer: coarse\)"/,
+    )
+    assert.match(mobileSource, /srcSet="[^"]+width=800 800w,[^"]+width=1280 1280w"/i)
+    assert.doesNotMatch(mobileSource, /1920/)
     assert.doesNotMatch(main, /\bsrc="https:\/\/www\.bing\.com\//)
 
     const etag = response.headers.get('etag')

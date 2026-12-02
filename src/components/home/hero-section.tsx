@@ -17,20 +17,28 @@ export function HeroSection({
   backgroundPosition = 'center',
 }: HeroSectionProps) {
   const wallpaper = '/api/hero-background?' + new URLSearchParams({ locale, format: 'image' })
+  const mobileWallpaper = `${wallpaper}&width=800 800w, ${wallpaper}&width=1280 1280w`
   return (
     <section className="relative">
-      <img
-        src={wallpaper}
-        srcSet={`${wallpaper}&width=800 800w, ${wallpaper}&width=1280 1280w, ${wallpaper}&width=1920 1920w`}
-        sizes="100vw"
-        data-home-wallpaper={locale}
-        data-home-wallpaper-fallback={backgroundUrl}
-        alt=""
-        fetchPriority="low"
-        decoding="async"
-        className="absolute inset-0 size-full object-cover"
-        style={{ objectPosition: backgroundPosition }}
-      />
+      <picture>
+        <source
+          media="(max-width: 767px), (max-width: 1023px) and (pointer: coarse)"
+          srcSet={mobileWallpaper}
+          sizes="100vw"
+        />
+        <img
+          src={wallpaper}
+          srcSet={`${mobileWallpaper}, ${wallpaper}&width=1920 1920w`}
+          sizes="100vw"
+          data-home-wallpaper={locale}
+          data-home-wallpaper-fallback={backgroundUrl}
+          alt=""
+          fetchPriority="low"
+          decoding="async"
+          className="absolute inset-0 size-full object-cover"
+          style={{ objectPosition: backgroundPosition }}
+        />
+      </picture>
       <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/30 to-background/95" />
 
       <div className="relative z-10 flex min-h-125 items-center justify-center px-5 py-20">

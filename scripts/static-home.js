@@ -32,6 +32,7 @@
     const fallbackPosition = wallpaper.style.objectPosition
     function useFallback() {
       wallpaper.style.objectPosition = fallbackPosition
+      wallpaper.closest('picture')?.querySelector('source')?.removeAttribute('srcset')
       wallpaper.removeAttribute('srcset')
       if (fallback) wallpaper.src = fallback
     }
