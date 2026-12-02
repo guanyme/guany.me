@@ -404,6 +404,11 @@ test('prerendered HTML keeps language preference and cookies isolated', async ()
   assert.match(initial.headers.get('set-cookie') ?? '', /^PARAGLIDE_LOCALE=zh/)
   assert.match(initial.headers.get('cache-control') ?? '', /private, no-store/)
   assert.equal(initial.headers.get('x-html-cache'), null)
+
+  for (const internalPath of ['/__prerender/uses', '/__prerender/uses.html']) {
+    const internal = await fetch(new URL(internalPath, origin), { redirect: 'manual' })
+    assert.equal(internal.status, 404, internalPath)
+  }
 })
 
 test('the English alias stays English after its redirect', async () => {
