@@ -16,10 +16,13 @@ export function HeroSection({
   backgroundUrl,
   backgroundPosition = 'center',
 }: HeroSectionProps) {
+  const wallpaper = '/api/hero-background?' + new URLSearchParams({ locale, format: 'image' })
   return (
     <section className="relative">
       <img
-        src={'/api/hero-background?' + new URLSearchParams({ locale, format: 'image' })}
+        src={wallpaper}
+        srcSet={`${wallpaper}&width=800 800w, ${wallpaper}&width=1280 1280w, ${wallpaper}&width=1920 1920w`}
+        sizes="100vw"
         data-home-wallpaper={locale}
         data-home-wallpaper-fallback={backgroundUrl}
         alt=""
@@ -34,7 +37,7 @@ export function HeroSection({
         <div className="animate-fade-in-up flex flex-col items-center text-center">
           <div className="mb-6">
             <img
-              src="/avatar.png"
+              src="/images/avatar-256.webp"
               alt="Guany"
               width={128}
               height={128}

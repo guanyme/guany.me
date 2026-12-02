@@ -31,7 +31,7 @@ function Uses() {
   return (
     <div className="mx-auto max-w-4xl px-4 pt-8 pb-24">
       <div className="mb-8 flex items-center justify-end">
-        <CopyMarkdownButton content={content.markdown} locale={locale} />
+        <CopyMarkdownButton content={content.markdown} locale={locale} staticDocument />
       </div>
       <article className="mx-auto">
         <MarkdownView trusted locale={locale}>

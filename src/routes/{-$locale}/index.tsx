@@ -62,7 +62,7 @@ function Home() {
           </div>
         </div>
       </section>
-      <SiteFooter locale={locale} copyrightYear={copyrightYear} avatar="/avatar.png" />
+      <SiteFooter locale={locale} copyrightYear={copyrightYear} avatar="/images/avatar-256.webp" />
     </>
   )
 }

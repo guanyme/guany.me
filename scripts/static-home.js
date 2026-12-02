@@ -32,6 +32,7 @@
     const fallbackPosition = wallpaper.style.objectPosition
     function useFallback() {
       wallpaper.style.objectPosition = fallbackPosition
+      wallpaper.removeAttribute('srcset')
       if (fallback) wallpaper.src = fallback
     }
     if (wallpaper.complete && !wallpaper.naturalWidth) useFallback()
@@ -39,6 +40,24 @@
       wallpaper.addEventListener('error', useFallback, { once: true })
       void applyWallpaperPosition(wallpaper)
     }
+  }
+
+  for (const button of document.querySelectorAll('[data-copy-markdown]')) {
+    const status = button.querySelector('[data-copied]')
+    const initialLabel = status.textContent
+    let timer
+    button.addEventListener('click', async () => {
+      clearTimeout(timer)
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyMarkdown)
+        status.textContent = status.dataset.copied
+        timer = setTimeout(() => {
+          status.textContent = initialLabel
+        }, 2000)
+      } catch {
+        status.textContent = status.dataset.copyFailed
+      }
+    })
   }
 
   function applyTheme(theme) {

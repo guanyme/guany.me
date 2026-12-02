@@ -1,6 +1,7 @@
 import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { Languages } from 'lucide-react'
 import { HomeMenu, homeMenuLink } from '#/components/home/home-menu'
+import { publicDocumentAsset } from '#/lib/public-documents'
 import { SiteHeader } from '#/components/layout/site-header'
 import { Button } from '#/components/ui/button'
 import {
@@ -33,7 +34,9 @@ export const Route = createFileRoute('/{-$locale}')({
 
 function LocaleLayout() {
   const { locale } = Route.useRouteContext()
-  const isHome = useLocation({ select: ({ pathname }) => pathname === '/' || pathname === '/zh' })
+  const pathname = useLocation({ select: ({ pathname }) => pathname })
+  const staticDocument = Boolean(publicDocumentAsset(pathname))
+  const suffix = pathname.endsWith('/uses') ? '/uses' : ''
 
   return (
     <div className="flex min-h-full flex-col">
@@ -45,8 +48,9 @@ function LocaleLayout() {
       </a>
       <SiteHeader
         locale={locale}
+        staticDocument={staticDocument}
         languageSwitch={
-          isHome ? (
+          staticDocument ? (
             <HomeMenu
               label={m.nav_language({}, { locale })}
               trigger={<Languages aria-hidden />}
@@ -55,8 +59,10 @@ function LocaleLayout() {
               {locales.map((language) => (
                 <a
                   key={language}
-                  href={`/${language}`}
-                  data-home-language={language === baseLocale ? '/' : `/${language}`}
+                  href={`/${language}${suffix}`}
+                  data-home-language={
+                    (language === baseLocale ? '' : `/${language}`) + suffix || '/'
+                  }
                   data-home-language-cookie={`${cookieName}=${language}; path=/; max-age=${cookieMaxAge}; SameSite=Lax`}
                   lang={language}
                   aria-current={language === locale ? 'page' : undefined}

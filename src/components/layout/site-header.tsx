@@ -20,16 +20,16 @@ import {
 interface SiteHeaderProps {
   locale: Locale
   languageSwitch: React.ReactNode
+  staticDocument: boolean
 }
 
-export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
+export function SiteHeader({ locale, languageSwitch, staticDocument }: SiteHeaderProps) {
   const [isScrolled, setIsScrolled] = useState(false)
   const pathname = useLocation({
     select: ({ pathname }) => deLocalizeUrl(new URL(pathname, siteUrl)).pathname,
   })
   const params = { locale: locale === baseLocale ? undefined : locale }
   const messageOptions = { locale }
-  const isHome = pathname === '/'
   const isDocsPage = pathname === '/docs' || pathname.startsWith('/docs/')
   const iconLink = buttonVariants({ variant: 'ghost', size: 'icon' })
   const mobileLink = cn(iconLink, 'size-8 sm:hidden')
@@ -61,7 +61,7 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
           >
             <img
               className="size-9 rounded-full ring-2 ring-border transition-shadow group-hover:ring-primary"
-              src="/avatar.png"
+              src="/images/avatar-256.webp"
               alt=""
               width={36}
               height={36}
@@ -95,12 +95,13 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
           <Link
             to="/{-$locale}/uses"
             params={params}
+            reloadDocument
             className="hidden items-center gap-1.5 text-muted-foreground transition-colors hover:text-foreground sm:flex"
           >
             <Wrench className="size-4" />
             {m.uses_title({}, messageOptions)}
           </Link>
-          <SiteDocumentsMenu locale={locale} native={isHome} />
+          <SiteDocumentsMenu locale={locale} native={staticDocument} />
 
           <div
             className="flex min-w-0 items-center gap-1 max-sm:scroll-px-1 max-sm:[scrollbar-width:thin] max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:p-1"
@@ -132,12 +133,13 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
             <Link
               to="/{-$locale}/uses"
               params={params}
+              reloadDocument
               aria-label={m.uses_title({}, messageOptions)}
               className={mobileLink}
             >
               <Wrench className="size-4.5" />
             </Link>
-            <SiteDocumentsMenu locale={locale} native={isHome} mobile />
+            <SiteDocumentsMenu locale={locale} native={staticDocument} mobile />
 
             <a
               href="https://x.com/guanyme"
@@ -167,7 +169,7 @@ export function SiteHeader({ locale, languageSwitch }: SiteHeaderProps) {
               </svg>
             </a>
             {languageSwitch}
-            <ModeToggle locale={locale} data-home-theme={isHome ? true : undefined} />
+            <ModeToggle locale={locale} data-home-theme={staticDocument ? true : undefined} />
           </div>
         </nav>
       </div>

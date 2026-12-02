@@ -549,6 +549,7 @@ test('homepage renders the profile and localized projects without router hydrati
     assert.match(html, /<button\b(?=[^>]*\bpopovertarget=)(?=[^>]*\bdata-home-menu=)/i)
     assert.match(main, new RegExp(`<img\\b[^>]*data-home-wallpaper="${locale}"`))
     assert.ok(main.includes(`src="/api/hero-background?locale=${locale}&amp;format=image"`))
+    assert.match(main, /srcSet="[^"]+width=800 800w,[^"]+width=1280 1280w,[^"]+width=1920 1920w"/i)
     assert.doesNotMatch(main, /\bsrc="https:\/\/www\.bing\.com\//)
 
     const etag = response.headers.get('etag')
@@ -570,4 +571,19 @@ test('homepage renders the profile and localized projects without router hydrati
 test('homepage wallpaper endpoint accepts only supported locales', async () => {
   const invalid = await fetch(new URL('/api/hero-background?locale=invalid', origin))
   assert.equal(invalid.status, 400)
+})
+
+test('Uses ships compressed static HTML with a native copy control', async () => {
+  const url = new URL('/uses', origin)
+  const identity = await fetch(url, {
+    headers: { 'Accept-Language': 'en', 'Accept-Encoding': 'gzip;q=0, identity' },
+  })
+  const gzip = await fetch(url, { headers: { 'Accept-Language': 'en', 'Accept-Encoding': 'gzip' } })
+  assert.equal(identity.headers.get('content-encoding'), null)
+  assert.equal(gzip.headers.get('content-encoding'), 'gzip')
+  assert.match(gzip.headers.get('vary') ?? '', /Accept-Encoding/i)
+  const html = await gzip.text()
+  assert.equal(html, await identity.text())
+  assert.match(html, /data-copy-markdown=/)
+  assert.doesNotMatch(html, /modulepreload|data-tsr-stream-part/)
 })

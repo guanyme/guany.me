@@ -1,6 +1,10 @@
 import '@tanstack/react-start/server-only'
 import { docsConfig } from '#/lib/docs-config'
-import { chinesePathWithoutLanguageHeader, publicDocumentAsset } from '#/lib/public-documents'
+import {
+  acceptsGzip,
+  chinesePathWithoutLanguageHeader,
+  publicDocumentAsset,
+} from '#/lib/public-documents'
 import { baseLocale, cookieName, extractLocaleFromHeader } from '#/paraglide/runtime.js'
 import type { RuntimeEnvironment } from './runtime-environment.server'
 
@@ -64,12 +68,20 @@ function canStore(response: Response) {
   )
 }
 
-function htmlResponse(response: Response, status: 'HIT' | 'MISS' | 'STATIC') {
+function htmlResponse(response: Response, status: 'HIT' | 'MISS' | 'STATIC', gzip = false) {
   const headers = new Headers(response.headers)
   headers.set('cache-control', browserCache)
-  headers.set('vary', languageVary)
+  headers.set('vary', status === 'STATIC' ? languageVary + ', Accept-Encoding' : languageVary)
+  if (gzip) {
+    headers.set('content-type', 'text/html; charset=utf-8')
+    headers.set('content-encoding', 'gzip')
+  }
   headers.set('x-html-cache', status)
-  return new Response(response.body, { status: response.status, headers })
+  return new Response(response.body, {
+    status: response.status,
+    headers,
+    encodeBody: gzip ? 'manual' : 'automatic',
+  })
 }
 
 async function serveUncached(
@@ -128,14 +140,18 @@ export async function servePublicHtml(
   const pathname = new URL(key.url).pathname
   const assetPath = publicDocumentAsset(pathname)
   if (assetPath) {
-    const asset = new URL(assetPath, key.url)
+    const encoding = request.cf?.clientAcceptEncoding
+    const gzip = acceptsGzip(
+      typeof encoding === 'string' ? encoding : request.headers.get('accept-encoding'),
+    )
+    const asset = new URL(assetPath + (gzip ? '.gz' : ''), key.url)
     const headers = new Headers()
     const assetEtag = request.headers.get('if-none-match')
     if (assetEtag) headers.set('if-none-match', assetEtag)
     const response = await assets
       .fetch(new Request(asset, { method: request.method, headers }))
       .catch(() => undefined)
-    if (response?.ok || response?.status === 304) return htmlResponse(response, 'STATIC')
+    if (response?.ok || response?.status === 304) return htmlResponse(response, 'STATIC', gzip)
   }
 
   if (

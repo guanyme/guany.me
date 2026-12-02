@@ -19,3 +19,14 @@ export function publicDocumentAsset(pathname: string) {
 export function chinesePathWithoutLanguageHeader(pathname: string, headers: Headers) {
   return (pathname === '/zh' || pathname.startsWith('/zh/')) && !headers.get('Accept-Language')
 }
+export function acceptsGzip(header: string | null) {
+  return (
+    header?.split(',').some((entry) => {
+      const [coding, quality] = entry.split(';')
+      return (
+        coding?.trim().toLowerCase() === 'gzip' &&
+        (quality === undefined || Number(quality.split('=')[1]) > 0)
+      )
+    }) ?? false
+  )
+}
