@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only'
 
-import { getRuntimeEnvironment } from './runtime-environment.server'
+import { getRuntimeEnvironment } from './runtime-environment.server.ts'
 import { z } from 'zod'
 
 const retryDelay = 60_000

@@ -1,10 +1,10 @@
 import '@tanstack/react-start/server-only'
 
-import { getRuntimeEnvironment } from './runtime-environment.server'
+import { getRuntimeEnvironment } from './runtime-environment.server.ts'
 import { z } from 'zod'
 import type { Locale } from '#/paraglide/runtime.js'
-import { webUrl } from '#/types/github'
-import { cachedPublicData } from './public-cache.server'
+import { webUrl } from '../types/github.ts'
+import { cachedPublicData } from './public-cache.server.ts'
 
 const bingUrl = 'https://www.bing.com'
 const markets = { en: 'en-US', zh: 'zh-CN' } satisfies Record<Locale, string>

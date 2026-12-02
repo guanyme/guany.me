@@ -1,11 +1,11 @@
 import '@tanstack/react-start/server-only'
 
-import { getRuntimeEnvironment } from './runtime-environment.server'
+import { getRuntimeEnvironment } from './runtime-environment.server.ts'
 import { z } from 'zod'
-import { githubRepoSchema, githubUserSchema } from '#/types/github'
-import type { GitHubRepo, GitHubUser, ProjectCardData } from '#/types/github'
-import { cachedPublicData } from './public-cache.server'
-import { processReadmeContent, extractTagline } from './github-markdown'
+import { githubRepoSchema, githubUserSchema } from '../types/github.ts'
+import type { GitHubRepo, GitHubUser, ProjectCardData } from '../types/github.ts'
+import { cachedPublicData } from './public-cache.server.ts'
+import { processReadmeContent, extractTagline } from './github-markdown.ts'
 
 const repoTtl = 6 * 60 * 60_000
 const userTtl = 60 * 60_000

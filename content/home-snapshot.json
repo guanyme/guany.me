@@ -1,0 +1,142 @@
+{
+  "profile": {
+    "bio": "Software Engineer",
+    "location": null,
+    "public_repos": 9,
+    "followers": 35
+  },
+  "en": [
+    {
+      "id": 1217853373,
+      "name": "guany.me",
+      "description": "▲ Guany's website",
+      "homepage": "https://guany.me/",
+      "language": "TypeScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "▲ Guany's website"
+    },
+    {
+      "id": 1203670994,
+      "name": "skills",
+      "description": "🛠️ Guany's skills",
+      "homepage": null,
+      "language": null,
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "🛠️ Guany's skills"
+    },
+    {
+      "id": 1205538208,
+      "name": "config",
+      "description": "⚙︎ Guany's config",
+      "homepage": null,
+      "language": "Shell",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "⚙︎ Guany's config"
+    },
+    {
+      "id": 1442915083,
+      "name": "herdr-theme-vitesse",
+      "description": "🎨 Vitesse themes for the Herdr desktop app",
+      "homepage": null,
+      "language": "TypeScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "🎨 Vitesse dark and light themes for the Herdr desktop app"
+    },
+    {
+      "id": 1205542919,
+      "name": "powershell-profile",
+      "description": "⚙︎ Guany's PowerShell profile",
+      "homepage": null,
+      "language": "PowerShell",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "⚙︎ Guany's PowerShell profile"
+    },
+    {
+      "id": 1315774456,
+      "name": "vscode-profile",
+      "description": "⚙︎ Guany's VS Code profile",
+      "homepage": null,
+      "language": null,
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "⚙︎ Guany's VS Code profile"
+    }
+  ],
+  "zh": [
+    {
+      "id": 1217853373,
+      "name": "guany.me",
+      "description": "▲ Guany's website",
+      "homepage": "https://guany.me/",
+      "language": "TypeScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "▲ Guany 的网站"
+    },
+    {
+      "id": 1203670994,
+      "name": "skills",
+      "description": "🛠️ Guany's skills",
+      "homepage": null,
+      "language": null,
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "🛠️ Guany 的技能"
+    },
+    {
+      "id": 1205538208,
+      "name": "config",
+      "description": "⚙︎ Guany's config",
+      "homepage": null,
+      "language": "Shell",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "⚙︎ Guany 的配置"
+    },
+    {
+      "id": 1442915083,
+      "name": "herdr-theme-vitesse",
+      "description": "🎨 Vitesse themes for the Herdr desktop app",
+      "homepage": null,
+      "language": "TypeScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "🎨 适用于 Herdr 桌面应用的 Vitesse 深色和浅色主题"
+    },
+    {
+      "id": 1205542919,
+      "name": "powershell-profile",
+      "description": "⚙︎ Guany's PowerShell profile",
+      "homepage": null,
+      "language": "PowerShell",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "⚙︎ Guany 的 PowerShell 配置"
+    },
+    {
+      "id": 1315774456,
+      "name": "vscode-profile",
+      "description": "⚙︎ Guany's VS Code profile",
+      "homepage": null,
+      "language": null,
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "⚙︎ Guany 的 VS Code 配置"
+    }
+  ],
+  "backgrounds": {
+    "en": {
+      "url": "https://www.bing.com/th?id=OHR.EmperorAntarctica_EN-US6872270978_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
+      "position": "center"
+    },
+    "zh": {
+      "url": "https://www.bing.com/th?id=OHR.ValettaSunrise_ZH-CN2806828520_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
+      "position": "center"
+    }
+  }
+}

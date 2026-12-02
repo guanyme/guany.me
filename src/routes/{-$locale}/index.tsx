@@ -1,13 +1,19 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { useEffect, useState } from 'react'
 import { HeroSection } from '#/components/home/hero-section'
 import { ProjectCard } from '#/components/home/project-card'
 import { SiteFooter } from '#/components/layout/site-footer'
 import { webSiteJsonLd } from '#/lib/json-ld'
 import { siteHead } from '#/lib/site'
 import { m } from '#/paraglide/messages.js'
-import { baseLocale, type Locale } from '#/paraglide/runtime.js'
-import { getHomeHero, getHomeProjects } from '#/server/projects.functions'
+import { baseLocale } from '#/paraglide/runtime.js'
+import seedSnapshot from '../../../content/home-snapshot.json'
+import type { HomeSnapshot } from '#/types/home-snapshot'
+
+const snapshots = import.meta.glob<HomeSnapshot>('../../../content/home-snapshot.generated.json', {
+  eager: true,
+  import: 'default',
+})
+const snapshot = snapshots['../../../content/home-snapshot.generated.json'] ?? seedSnapshot
 
 export const Route = createFileRoute('/{-$locale}/')({
   loader: () => ({ copyrightYear: new Date().getUTCFullYear() }),
@@ -35,41 +41,14 @@ function Home() {
   const { locale } = Route.useRouteContext()
   const { copyrightYear } = Route.useLoaderData()
 
-  return <HomeContent key={locale} locale={locale} copyrightYear={copyrightYear} />
-}
-
-function HomeContent({ locale, copyrightYear }: { locale: Locale; copyrightYear: number }) {
-  const [hero, setHero] = useState<Awaited<ReturnType<typeof getHomeHero>>>()
-  const [projects, setProjects] = useState<Awaited<ReturnType<typeof getHomeProjects>>>()
-
-  useEffect(() => {
-    let active = true
-    void getHomeHero({ data: locale }).then(
-      (data) => {
-        if (active) setHero(data)
-      },
-      () => {},
-    )
-    void getHomeProjects({ data: locale }).then(
-      (data) => {
-        if (active) setProjects(data)
-      },
-      () => {
-        if (active) setProjects([])
-      },
-    )
-    return () => {
-      active = false
-    }
-  }, [locale])
-
+  const background = snapshot.backgrounds[locale]
   return (
     <>
       <HeroSection
         locale={locale}
-        user={hero?.user ?? null}
-        backgroundUrl={hero?.hero?.url}
-        backgroundPosition={hero?.hero?.position}
+        user={snapshot.profile}
+        backgroundUrl={background?.url}
+        backgroundPosition={background?.position}
       />
       <section className="px-5 py-16">
         <div className="mx-auto max-w-6xl">
@@ -77,27 +56,13 @@ function HomeContent({ locale, copyrightYear }: { locale: Locale; copyrightYear:
             {m.home_my_projects({}, { locale })}
           </h2>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {projects ? (
-              projects.map((repo, index) => (
-                <ProjectCard key={repo.id} repo={repo} locale={locale} featuredIndex={index} />
-              ))
-            ) : (
-              <ProjectsSkeleton />
-            )}
+            {snapshot[locale].map((repo, index) => (
+              <ProjectCard key={repo.id} repo={repo} locale={locale} featuredIndex={index} />
+            ))}
           </div>
         </div>
       </section>
-      <SiteFooter
-        locale={locale}
-        copyrightYear={hero?.copyrightYear ?? copyrightYear}
-        avatar="/avatar.png"
-      />
+      <SiteFooter locale={locale} copyrightYear={copyrightYear} avatar="/avatar.png" />
     </>
   )
-}
-
-function ProjectsSkeleton() {
-  return Array.from({ length: 6 }, (_, index) => (
-    <div key={index} className="h-48 animate-pulse rounded-lg bg-muted" />
-  ))
 }

@@ -1,11 +1,11 @@
 import { BookMarked, MapPin, Users } from 'lucide-react'
 import { m } from '#/paraglide/messages.js'
 import type { Locale } from '#/paraglide/runtime.js'
-import type { GitHubUser } from '#/types/github'
+import type { HomeProfile } from '#/types/home-snapshot'
 
 interface HeroSectionProps {
   locale: Locale
-  user: GitHubUser | null
+  user: HomeProfile
   backgroundUrl?: string
   backgroundPosition?: string
 }
@@ -22,7 +22,8 @@ export function HeroSection({
         <img
           src={backgroundUrl}
           alt=""
-          fetchPriority="high"
+          fetchPriority="low"
+          decoding="async"
           className="absolute inset-0 size-full object-cover"
           style={{ objectPosition: backgroundPosition }}
         />
@@ -42,26 +43,24 @@ export function HeroSection({
           </div>
           <h1 className="mb-3 text-4xl font-bold md:text-5xl">Guany</h1>
           <p className="mb-6 max-w-md text-lg text-foreground">
-            {user?.bio || m.home_description({}, { locale })}
+            {user.bio || m.home_description({}, { locale })}
           </p>
-          {user && (
-            <div className="mb-8 flex flex-wrap items-center justify-center gap-6">
-              {user.location && (
-                <div className="flex items-center gap-1 text-sm text-foreground">
-                  <MapPin className="size-4" />
-                  <span>{user.location}</span>
-                </div>
-              )}
+          <div className="mb-8 flex flex-wrap items-center justify-center gap-6">
+            {user.location && (
               <div className="flex items-center gap-1 text-sm text-foreground">
-                <BookMarked className="size-4" />
-                <span>{m.home_repos({ count: user.public_repos }, { locale })}</span>
+                <MapPin className="size-4" />
+                <span>{user.location}</span>
               </div>
-              <div className="flex items-center gap-1 text-sm text-foreground">
-                <Users className="size-4" />
-                <span>{m.home_followers({ count: user.followers }, { locale })}</span>
-              </div>
+            )}
+            <div className="flex items-center gap-1 text-sm text-foreground">
+              <BookMarked className="size-4" />
+              <span>{m.home_repos({ count: user.public_repos }, { locale })}</span>
             </div>
-          )}
+            <div className="flex items-center gap-1 text-sm text-foreground">
+              <Users className="size-4" />
+              <span>{m.home_followers({ count: user.followers }, { locale })}</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

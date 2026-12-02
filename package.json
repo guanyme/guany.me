@@ -9,7 +9,8 @@
   "scripts": {
     "dev": "vite dev --port 3000",
     "generate-routes": "pnpm build",
-    "build": "node scripts/generate-content-timestamps.mjs && vite build",
+    "build": "node scripts/generate-content-timestamps.mjs && node scripts/refresh-home-snapshot.mjs && vite build",
+    "refresh:home": "node scripts/refresh-home-snapshot.mjs --save",
     "build:node": "vite build --config vite.node.config.ts",
     "start:node": "node .output/server/index.mjs",
     "preview": "wrangler dev --persist-to .wrangler/state",

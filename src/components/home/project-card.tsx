@@ -2,14 +2,14 @@ import { Link } from '@tanstack/react-router'
 import { ExternalLink, GitFork, Star } from 'lucide-react'
 import { m } from '#/paraglide/messages.js'
 import { baseLocale, type Locale } from '#/paraglide/runtime.js'
-import type { ProjectCardData } from '#/types/github'
+import type { HomeProject } from '#/types/home-snapshot'
 
 export function ProjectCard({
   repo,
   locale,
   featuredIndex,
 }: {
-  repo: ProjectCardData
+  repo: HomeProject
   locale: Locale
   featuredIndex?: number
 }) {

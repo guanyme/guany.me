@@ -32,6 +32,7 @@ yarn-error.log*
 
 # generated
 content/timestamps.json
+content/home-snapshot.generated.json
 
 # typescript
 *.tsbuildinfo
