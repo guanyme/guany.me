@@ -6,6 +6,7 @@ import {
   setResponseHeader,
 } from '@tanstack/react-start/server'
 import { docsIndexSlug } from '#/lib/docs-config'
+import { chinesePathWithoutLanguageHeader } from '#/lib/public-documents'
 import {
   baseLocale,
   cookieName,
@@ -38,13 +39,8 @@ const canonicalLocaleMiddleware = createMiddleware().server(
 
     const stored = getCookie(cookieName)
     const preferred = stored ?? extractLocaleFromHeader(request) ?? baseLocale
-    const chineseHomeWithoutLanguage =
-      explicitLocale &&
-      locale === 'zh' &&
-      pathname === '/' &&
-      !request.headers.has('accept-language')
     if (
-      !chineseHomeWithoutLanguage &&
+      !chinesePathWithoutLanguageHeader(url.pathname, request.headers) &&
       (!fetchDestination || fetchDestination === 'document') &&
       preferred !== locale
     ) {

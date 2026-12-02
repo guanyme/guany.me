@@ -15,3 +15,7 @@ export function prerenderedPages() {
 export function publicDocumentAsset(pathname: string) {
   return prerenderedDocuments.get(pathname)
 }
+
+export function chinesePathWithoutLanguageHeader(pathname: string, headers: Headers) {
+  return (pathname === '/zh' || pathname.startsWith('/zh/')) && !headers.get('Accept-Language')
+}

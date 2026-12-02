@@ -325,20 +325,22 @@ for (const scenario of cases) {
   })
 }
 
-test('the Chinese homepage honors the path without storing a language preference', async () => {
-  const url = new URL('/zh', origin)
-  const get = url.protocol === 'https:' ? httpsGet : httpGet
-  for (const headers of [{}, { Cookie: 'PARAGLIDE_LOCALE=en' }]) {
-    const response = await new Promise((resolve, reject) =>
-      get(url, { headers }, resolve).on('error', reject),
-    )
-    assert.equal(response.statusCode, 200)
-    assert.equal(response.headers['x-html-cache'], 'STATIC')
-    assert.equal(response.headers['set-cookie'], undefined)
-    let html = ''
-    for await (const chunk of response.setEncoding('utf8')) html += chunk
-    assert.match(html, /<html lang="zh"[ >]/)
-    assert.match(html, /<h1[^>]*>Guany<\/h1>/)
+test('Chinese pages honor the path without storing a language preference', async () => {
+  for (const path of ['/zh', '/zh/uses']) {
+    const url = new URL(path, origin)
+    const get = url.protocol === 'https:' ? httpsGet : httpGet
+    for (const headers of [{}, { Cookie: 'PARAGLIDE_LOCALE=en' }]) {
+      const response = await new Promise((resolve, reject) =>
+        get(url, { headers }, resolve).on('error', reject),
+      )
+      assert.equal(response.statusCode, 200, path)
+      assert.equal(response.headers['x-html-cache'], 'STATIC', path)
+      assert.equal(response.headers['set-cookie'], undefined, path)
+      let html = ''
+      for await (const chunk of response.setEncoding('utf8')) html += chunk
+      assert.match(html, /<html lang="zh"[ >]/)
+      if (path === '/zh') assert.match(html, /<h1[^>]*>Guany<\/h1>/)
+    }
   }
 })
 

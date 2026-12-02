@@ -1,6 +1,6 @@
 import '@tanstack/react-start/server-only'
 import { docsConfig } from '#/lib/docs-config'
-import { publicDocumentAsset } from '#/lib/public-documents'
+import { chinesePathWithoutLanguageHeader, publicDocumentAsset } from '#/lib/public-documents'
 import { baseLocale, cookieName, extractLocaleFromHeader } from '#/paraglide/runtime.js'
 import type { RuntimeEnvironment } from './runtime-environment.server'
 
@@ -36,12 +36,12 @@ function documentCacheKey(request: Request, version: string) {
 
   const locale = chinese ? 'zh' : baseLocale
   const cookie = headers.get('cookie')?.trim()
-  const chineseHomeWithoutLanguage = url.pathname === '/zh' && !headers.has('accept-language')
+  const chinesePathWithoutLanguage = chinesePathWithoutLanguageHeader(url.pathname, headers)
   if (
     cookie
       ? cookie !== `${cookieName}=${locale}` &&
-        !(chineseHomeWithoutLanguage && cookie === `${cookieName}=${baseLocale}`)
-      : !chineseHomeWithoutLanguage && (extractLocaleFromHeader(request) ?? baseLocale) !== locale
+        !(chinesePathWithoutLanguage && cookie === `${cookieName}=${baseLocale}`)
+      : !chinesePathWithoutLanguage && (extractLocaleFromHeader(request) ?? baseLocale) !== locale
   )
     return
 
