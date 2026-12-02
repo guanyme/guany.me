@@ -1,0 +1,17 @@
+const prerenderedDocuments = new Map([
+  ['/', '/__prerender/index.html'],
+  ['/zh', '/__prerender/zh.html'],
+  ['/uses', '/__prerender/uses.html'],
+  ['/zh/uses', '/__prerender/zh/uses.html'],
+])
+
+export function prerenderedPages() {
+  return Array.from(prerenderedDocuments, ([path, outputPath]) => ({
+    path,
+    prerender: { outputPath, headers: { 'Accept-Language': path.startsWith('/zh') ? 'zh' : 'en' } },
+  }))
+}
+
+export function publicDocumentAsset(pathname: string) {
+  return prerenderedDocuments.get(pathname)
+}

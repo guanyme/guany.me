@@ -1,5 +1,6 @@
 import '@tanstack/react-start/server-only'
 import { docsConfig } from '#/lib/docs-config'
+import { publicDocumentAsset } from '#/lib/public-documents'
 import { baseLocale, cookieName, extractLocaleFromHeader } from '#/paraglide/runtime.js'
 import type { RuntimeEnvironment } from './runtime-environment.server'
 
@@ -110,8 +111,9 @@ export async function servePublicHtml(
   if (!key || !runtime.waitUntil) return serve(request, runtime)
 
   const pathname = new URL(key.url).pathname
-  if (pathname === '/uses' || pathname === '/zh/uses') {
-    const asset = new URL('/__prerender' + pathname + '.html', key.url)
+  const assetPath = publicDocumentAsset(pathname)
+  if (assetPath) {
+    const asset = new URL(assetPath, key.url)
     const response = await assets.fetch(new Request(asset)).catch(() => undefined)
     if (response?.ok) return htmlResponse(response, 'STATIC')
   }

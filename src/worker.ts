@@ -1,5 +1,3 @@
-import { siteUrl } from '#/lib/site'
-import { locales, localizeUrl } from '#/paraglide/runtime.js'
 import { serve } from './server'
 import { servePublicHtml } from '#/server/public-html-cache.server'
 import { withRuntimeEnvironment } from '#/server/runtime-environment.server'
@@ -16,20 +14,12 @@ function serveWebsite(request: Request, env: WorkerEnv, ctx: ExecutionContext) {
 }
 
 export default {
-  async scheduled(_controller: ScheduledController, env: WorkerEnv, ctx: ExecutionContext) {
+  async scheduled(_controller: ScheduledController, env: WorkerEnv) {
     const { getFeaturedProjects, getUser } = await import('#/server/github.server')
     await withRuntimeEnvironment(env, async () => {
       await Promise.all([getUser(), getFeaturedProjects('en')])
       await getFeaturedProjects('zh')
     })
-
-    for (const locale of locales) {
-      const url = localizeUrl(new URL('/', siteUrl), { locale })
-      url.pathname = url.pathname.replace(/(.)\/$/, '$1')
-      const request = new Request(url, { headers: { 'Accept-Language': locale } })
-      const response = await serveWebsite(request, env, ctx)
-      await response.body?.pipeTo(new WritableStream())
-    }
   },
 
   fetch: serveWebsite,

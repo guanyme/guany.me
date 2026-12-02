@@ -13,6 +13,7 @@ const cases = [
     status: 200,
     language: 'en',
     htmlLang: 'en',
+    static: true,
     vary: true,
     body: /<h1[^>]*>Guany<\/h1>/,
   },
@@ -302,6 +303,7 @@ for (const scenario of cases) {
     assert.equal(response.headers.get('location'), scenario.location ?? null)
     if (scenario.htmlLang) assert.match(response.headers.get('content-type') ?? '', /^text\/html\b/)
     if (scenario.media) assert.equal(response.headers.get('content-type'), scenario.media)
+    if (scenario.static) assert.equal(response.headers.get('x-html-cache'), 'STATIC')
     if (scenario.vary) assert.match(response.headers.get('vary') ?? '', /Accept-Language, Cookie/i)
     if (scenario.setCookie) {
       assert.ok(response.headers.get('set-cookie')?.startsWith(scenario.setCookie))
@@ -331,6 +333,7 @@ test('the Chinese homepage honors the path without storing a language preference
       get(url, { headers }, resolve).on('error', reject),
     )
     assert.equal(response.statusCode, 200)
+    assert.equal(response.headers['x-html-cache'], 'STATIC')
     assert.equal(response.headers['set-cookie'], undefined)
     let html = ''
     for await (const chunk of response.setEncoding('utf8')) html += chunk
@@ -424,7 +427,12 @@ test('prerendered HTML keeps language preference and cookies isolated', async ()
   assert.match(initial.headers.get('cache-control') ?? '', /private, no-store/)
   assert.equal(initial.headers.get('x-html-cache'), null)
 
-  for (const internalPath of ['/__prerender/uses', '/__prerender/uses.html']) {
+  for (const internalPath of [
+    '/__prerender/uses',
+    '/__prerender/uses.html',
+    '/__prerender/index.html',
+    '/__prerender/zh.html',
+  ]) {
     const internal = await fetch(new URL(internalPath, origin), { redirect: 'manual' })
     assert.equal(internal.status, 404, internalPath)
   }

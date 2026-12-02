@@ -5,6 +5,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 
 import viteReact from '@vitejs/plugin-react'
 import { cloudflare } from '@cloudflare/vite-plugin'
+import { prerenderedPages } from './src/lib/public-documents.ts'
 import { sitePlugins } from './vite.shared.ts'
 
 const config = defineConfig({
@@ -14,16 +15,7 @@ const config = defineConfig({
     cloudflare({ viteEnvironment: { name: 'ssr' } }),
     ...sitePlugins(),
     tanstackStart({
-      pages: [
-        { path: '/uses', prerender: { outputPath: '/__prerender/uses.html' } },
-        {
-          path: '/zh/uses',
-          prerender: {
-            outputPath: '/__prerender/zh/uses.html',
-            headers: { 'Accept-Language': 'zh' },
-          },
-        },
-      ],
+      pages: prerenderedPages(),
       prerender: { enabled: true, autoStaticPathsDiscovery: false, crawlLinks: false },
     }),
     viteReact(),
