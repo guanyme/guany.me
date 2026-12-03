@@ -617,6 +617,11 @@ test('pages, API responses, and assets send security headers', async () => {
   }
 })
 
+test('analytics reports go to this site', async () => {
+  const html = await (await fetch(origin, { headers: { 'Accept-Language': 'en' } })).text()
+  assert.match(html, /"send":\{"to":"\/cdn-cgi\/rum"\}/)
+})
+
 test('script policies match every executable inline script', async () => {
   for (const path of [
     '/',
