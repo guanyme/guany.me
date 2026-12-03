@@ -4,7 +4,9 @@ allowBuilds:
   sharp: true
   workerd: true
 overrides:
-  '@ts-morph/common>minimatch': 11.0.1
+  '@ts-morph/common>minimatch': 11.0.8
+  'cross-spawn@>=7.0.0 <7.1.0': 7.1.0
+  'ws@>=8.0.0 <8.23.0': 8.23.0
   'katex@>=0.11.0 <0.18.2': 0.18.2
 packages:
   - .

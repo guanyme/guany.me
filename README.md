@@ -16,7 +16,7 @@ pnpm install --frozen-lockfile
 
 ## Usage
 
-Run `pnpm dev` for local development. Run `pnpm typecheck` and `pnpm lint` to check the source.
+Run `pnpm dev` for local development. Run `pnpm check` to check formatting, lint, and types.
 
 ### Cloudflare Workers
 

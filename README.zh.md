@@ -16,7 +16,7 @@ pnpm install --frozen-lockfile
 
 ## 使用说明
 
-用 `pnpm dev` 启动开发服务器。用 `pnpm typecheck` 和 `pnpm lint` 检查源码。
+用 `pnpm dev` 启动开发服务器。运行 `pnpm check` 检查格式、lint 和类型。
 
 ### Cloudflare Workers
 

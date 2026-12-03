@@ -2,6 +2,7 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "semi": false,
   "singleQuote": true,
+  "embeddedLanguageFormatting": "off",
   "sortTailwindcss": {
     "stylesheet": "src/styles.css",
     "functions": ["cn", "cva"]
@@ -11,7 +12,7 @@
     "src/routeTree.gen.ts",
     "src/paraglide",
     "pnpm-lock.yaml",
-    "components/ui",
+    "src/components/ui/**",
     ".agents",
     "*.toml"
   ]
