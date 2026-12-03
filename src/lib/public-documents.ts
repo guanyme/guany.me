@@ -3,17 +3,33 @@ const prerenderedDocuments = new Map([
   ['/zh', '/__prerender/zh.html'],
   ['/uses', '/__prerender/uses.html'],
   ['/zh/uses', '/__prerender/zh/uses.html'],
+  ['/projects', '/__prerender/projects.html'],
+  ['/zh/projects', '/__prerender/zh/projects.html'],
 ])
+// The project filter needs React, so these documents keep their hydration scripts.
+const hydratedDocuments = new Set(['/projects', '/zh/projects'])
+
+export const staticRenderHeader = 'x-static-render'
 
 export function prerenderedPages() {
   return Array.from(prerenderedDocuments, ([path, outputPath]) => ({
     path,
-    prerender: { outputPath, headers: { 'Accept-Language': path.startsWith('/zh') ? 'zh' : 'en' } },
+    prerender: {
+      outputPath,
+      headers: {
+        'Accept-Language': path.startsWith('/zh') ? 'zh' : 'en',
+        [staticRenderHeader]: '1',
+      },
+    },
   }))
 }
 
 export function publicDocumentAsset(pathname: string) {
   return prerenderedDocuments.get(pathname)
+}
+
+export function isScriptlessDocument(pathname: string) {
+  return prerenderedDocuments.has(pathname) && !hydratedDocuments.has(pathname)
 }
 
 export function chinesePathWithoutLanguageHeader(pathname: string, headers: Headers) {

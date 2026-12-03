@@ -3,8 +3,13 @@ import {
   defaultParseSearch,
   defaultStringifySearch,
 } from '@tanstack/react-router'
+import { createIsomorphicFn } from '@tanstack/react-start'
+import { getRequest } from '@tanstack/react-start/server'
 import { RouteError } from '#/components/route-error'
+import { documentNonce } from '#/lib/security-headers'
 import { routeTree } from './routeTree.gen'
+
+const getNonce = createIsomorphicFn().server(() => documentNonce(getRequest()))
 
 // The project filter is free text. Keep it out of TanStack's JSON search encoding so that
 // typed, shared, and generated links all mean the same literal text.
@@ -36,6 +41,7 @@ function stringifySearch(search: Record<string, unknown>) {
 export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
+    ssr: { nonce: getNonce() },
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultErrorComponent: RouteError,

@@ -40,7 +40,12 @@ export async function cachedPublicData<T>({
   canServeStale?: (value: T) => boolean
 }): Promise<T> {
   const key = `public-data:v1:${name}`
-  const { PUBLIC_DATA_CACHE: binding, waitUntil, markPublicDataFallback } = getRuntimeEnvironment()
+  const {
+    PUBLIC_DATA_CACHE: binding,
+    waitUntil,
+    markPublicDataFallback,
+    reportRefreshFailure,
+  } = getRuntimeEnvironment()
   const entrySchema = z.object({
     value: schema,
     refreshAfter: z.number(),
@@ -97,7 +102,15 @@ export async function cachedPublicData<T>({
         await binding?.put(key, JSON.stringify(entry)).catch(() => undefined)
       }
       return value
-    } catch {
+    } catch (error) {
+      console.error(
+        JSON.stringify({
+          message: 'public_data_refresh_failed',
+          key,
+          error: error instanceof Error ? error.message : String(error),
+        }),
+      )
+      reportRefreshFailure?.()
       const entry = {
         value: stale ? stale.value : fallback,
         refreshAfter: Date.now() + retryDelay,

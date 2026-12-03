@@ -27,8 +27,8 @@ const homeHeroSchema = z.object({
 
 export const homeSnapshotSchema = z.object({
   profile: homeProfileSchema,
-  en: homeProjectSchema.array().min(1).max(6),
-  zh: homeProjectSchema.array().min(1).max(6),
+  en: homeProjectSchema.array().min(1),
+  zh: homeProjectSchema.array().min(1),
   backgrounds: z.object({ en: homeHeroSchema.nullable(), zh: homeHeroSchema.nullable() }),
 })
 

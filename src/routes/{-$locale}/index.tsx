@@ -2,18 +2,11 @@ import { createFileRoute } from '@tanstack/react-router'
 import { HeroSection } from '#/components/home/hero-section'
 import { ProjectCard } from '#/components/home/project-card'
 import { SiteFooter } from '#/components/layout/site-footer'
+import { homeSnapshot as snapshot } from '#/lib/home-snapshot'
 import { webSiteJsonLd } from '#/lib/json-ld'
 import { siteHead } from '#/lib/site'
 import { m } from '#/paraglide/messages.js'
 import { baseLocale } from '#/paraglide/runtime.js'
-import seedSnapshot from '../../../content/home-snapshot.json'
-import type { HomeSnapshot } from '#/types/home-snapshot'
-
-const snapshots = import.meta.glob<HomeSnapshot>('../../../content/home-snapshot.generated.json', {
-  eager: true,
-  import: 'default',
-})
-const snapshot = snapshots['../../../content/home-snapshot.generated.json'] ?? seedSnapshot
 
 export const Route = createFileRoute('/{-$locale}/')({
   loader: () => ({ copyrightYear: new Date().getUTCFullYear() }),
@@ -56,7 +49,7 @@ function Home() {
             {m.home_my_projects({}, { locale })}
           </h2>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {snapshot[locale].map((repo, index) => (
+            {snapshot[locale].slice(0, 6).map((repo, index) => (
               <ProjectCard key={repo.id} repo={repo} locale={locale} featuredIndex={index} />
             ))}
           </div>

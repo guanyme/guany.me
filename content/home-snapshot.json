@@ -65,6 +65,26 @@
       "stargazers_count": 1,
       "forks_count": 0,
       "tagline": "⚙︎ Guany's VS Code profile"
+    },
+    {
+      "id": 1205549139,
+      "name": "guanyme",
+      "description": "⚙︎ Config files for my GitHub profile",
+      "homepage": null,
+      "language": null,
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": null
+    },
+    {
+      "id": 1365732642,
+      "name": "aa-leaderboard-rank",
+      "description": "🏅 Rank numbers for the Artificial Analysis LLM leaderboard",
+      "homepage": "https://greasyfork.org/scripts/595337-aa-leaderboard-rank",
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "🏅 Rank numbers for the Artificial Analysis LLM leaderboard"
     }
   ],
   "zh": [
@@ -127,15 +147,35 @@
       "stargazers_count": 1,
       "forks_count": 0,
       "tagline": "⚙︎ Guany 的 VS Code 配置"
+    },
+    {
+      "id": 1205549139,
+      "name": "guanyme",
+      "description": "⚙︎ Config files for my GitHub profile",
+      "homepage": null,
+      "language": null,
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": null
+    },
+    {
+      "id": 1365732642,
+      "name": "aa-leaderboard-rank",
+      "description": "🏅 Rank numbers for the Artificial Analysis LLM leaderboard",
+      "homepage": "https://greasyfork.org/scripts/595337-aa-leaderboard-rank",
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "tagline": "🏅 给 Artificial Analysis 的 LLM 排行榜加上排名序号"
     }
   ],
   "backgrounds": {
     "en": {
-      "url": "https://www.bing.com/th?id=OHR.EmperorAntarctica_EN-US6872270978_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
+      "url": "https://www.bing.com/th?id=OHR.ValettaSunrise_EN-US6993641480_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
       "position": "center"
     },
     "zh": {
-      "url": "https://www.bing.com/th?id=OHR.ValettaSunrise_ZH-CN2806828520_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
+      "url": "https://www.bing.com/th?id=OHR.FicasBenghalensis_ZH-CN3012138144_1920x1080.jpg&rf=LaDigue_1920x1080.jpg&pid=hp",
       "position": "center"
     }
   }

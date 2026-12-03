@@ -1,5 +1,5 @@
 import { rename, readFile, writeFile } from 'node:fs/promises'
-import { getFeaturedProjects, getUser } from '../src/server/github.server.ts'
+import { getProjectCards, getRepos, getUser } from '../src/server/github.server.ts'
 import { withRuntimeEnvironment } from '../src/server/runtime-environment.server.ts'
 import { getHeroBackground } from '../src/server/wallpaper.server.ts'
 import { homeSnapshotSchema } from '../src/types/home-snapshot.ts'
@@ -24,10 +24,11 @@ async function refreshSnapshot() {
       },
     },
     async () => {
+      const repos = await getRepos()
       const [profile, en, zh, englishBackground, chineseBackground] = await Promise.all([
         getUser(),
-        getFeaturedProjects('en'),
-        getFeaturedProjects('zh'),
+        getProjectCards(repos, 'en'),
+        getProjectCards(repos, 'zh'),
         getHeroBackground('en'),
         getHeroBackground('zh'),
       ])

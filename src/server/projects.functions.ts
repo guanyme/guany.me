@@ -2,13 +2,18 @@ import { notFound } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import { locales } from '#/paraglide/runtime.js'
+import type { HomeProject } from '#/types/home-snapshot'
 import { getProjectCards, getRepoByName, getRepoReadme, getRepos } from './github.server'
+import { getRuntimeEnvironment } from './runtime-environment.server'
 
 const localeSchema = z.enum(locales)
 
 export const getProjectsPage = createServerFn({ method: 'GET' })
   .validator(localeSchema)
-  .handler(async ({ data: locale }) => getProjectCards(await getRepos(), locale))
+  .handler(async ({ data: locale }): Promise<HomeProject[]> => {
+    const { projectSnapshot } = getRuntimeEnvironment()
+    return projectSnapshot?.[locale] ?? getProjectCards(await getRepos(), locale)
+  })
 
 export const getProjectPage = createServerFn({ method: 'GET' })
   .validator(z.object({ locale: localeSchema, slug: z.string() }))

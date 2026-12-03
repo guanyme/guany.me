@@ -35,7 +35,7 @@ Cloudflare Workers Builds 使用 `pnpm build` 和 `wrangler deploy` 部署 `main
 
 ```sh
 docker compose up -d --build --wait
-WORKER_PREVIEW_URL=http://127.0.0.1:3000 pnpm test:routes
+TEST_RUNTIME=node WORKER_PREVIEW_URL=http://127.0.0.1:3000 pnpm test:routes
 ```
 
 可参考 `.env.example` 创建 Compose 的 `.env` 文件。设置 `HOST_PORT` 可以更改容器对外的端口。容器在运行时读取 `GITHUB_OWNER`、`GITHUB_TOKEN` 和 `SITE_CONFIG_URL`。每个 Node.js 进程在内存中缓存公开数据。

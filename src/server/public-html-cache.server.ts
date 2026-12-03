@@ -6,11 +6,13 @@ import {
   publicDocumentAsset,
 } from '#/lib/public-documents'
 import { baseLocale, cookieName, extractLocaleFromHeader } from '#/paraglide/runtime.js'
+import { storedDocumentPolicy } from '#/lib/security-headers'
 import type { RuntimeEnvironment } from './runtime-environment.server'
 
 const publicPages = new Set([
   '/',
   '/uses',
+  '/projects',
   ...docsConfig.flatMap(({ items }) => items.map(({ slug }) => '/docs/' + slug)),
 ])
 const browserCache = 'public, max-age=0, must-revalidate, no-transform'
@@ -58,7 +60,6 @@ function canStore(response: Response) {
     response.status === 200 &&
     headers.get('content-type')?.startsWith('text/html') &&
     !headers.has('set-cookie') &&
-    !headers.has('content-security-policy') &&
     !/\b(?:private|no-store)\b/i.test(headers.get('cache-control') ?? '') &&
     (headers
       .get('vary')
@@ -124,6 +125,7 @@ async function storeHtml(cache: Cache, key: Request, response: Response, mayStor
   const headers = new Headers(response.headers)
   headers.set('cache-control', 'public, max-age=300')
   headers.delete('vary')
+  headers.set('content-security-policy', await storedDocumentPolicy(new TextDecoder().decode(body)))
   await cache.put(key, new Response(body, { headers }))
 }
 

@@ -1,7 +1,7 @@
 import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { Languages } from 'lucide-react'
 import { HomeMenu, homeMenuLink } from '#/components/home/home-menu'
-import { publicDocumentAsset } from '#/lib/public-documents'
+import { isScriptlessDocument } from '#/lib/public-documents'
 import { SiteHeader } from '#/components/layout/site-header'
 import { Button } from '#/components/ui/button'
 import {
@@ -35,7 +35,7 @@ export const Route = createFileRoute('/{-$locale}')({
 function LocaleLayout() {
   const { locale } = Route.useRouteContext()
   const pathname = useLocation({ select: ({ pathname }) => pathname })
-  const staticDocument = Boolean(publicDocumentAsset(pathname))
+  const staticDocument = isScriptlessDocument(pathname)
   const suffix = pathname.endsWith('/uses') ? '/uses' : ''
 
   return (

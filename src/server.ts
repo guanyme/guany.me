@@ -1,4 +1,5 @@
 import handler from '@tanstack/react-start/server-entry'
+import { documentNonce, noncePolicy, withSecurityHeaders } from '#/lib/security-headers'
 import { paraglideMiddleware } from '#/paraglide/server.js'
 
 import {
@@ -6,18 +7,28 @@ import {
   type RuntimeEnvironment,
 } from '#/server/runtime-environment.server'
 
-export function serve(request: Request, runtime: RuntimeEnvironment): Promise<Response> {
-  return withRuntimeEnvironment(runtime, () =>
+export async function serve(request: Request, runtime: RuntimeEnvironment): Promise<Response> {
+  const response = await withRuntimeEnvironment(runtime, () =>
     paraglideMiddleware(request, () => handler.fetch(request)),
   )
+  const nonce = documentNonce(request)
+  if (!nonce || !response.headers.get('content-type')?.startsWith('text/html')) return response
+  const headers = new Headers(response.headers)
+  headers.set('Content-Security-Policy', noncePolicy(nonce))
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
 }
 
 export default {
-  fetch(request: Request): Promise<Response> {
-    return serve(request, {
+  async fetch(request: Request): Promise<Response> {
+    const response = await serve(request, {
       GITHUB_OWNER: process.env.GITHUB_OWNER,
       GITHUB_TOKEN: process.env.GITHUB_TOKEN,
       SITE_CONFIG_URL: process.env.SITE_CONFIG_URL,
     })
+    return withSecurityHeaders(response)
   },
 }

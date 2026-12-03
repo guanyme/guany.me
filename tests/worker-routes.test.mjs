@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { get as httpGet } from 'node:http'
 import { get as httpsGet } from 'node:https'
 import { test } from 'node:test'
 
 const origin = process.env.WORKER_PREVIEW_URL ?? 'http://127.0.0.1:4179'
+
+// The Node.js build has no prerendered documents or Workers asset headers.
+const workerOnly = { skip: process.env.TEST_RUNTIME === 'node' }
 
 const cases = [
   {
@@ -303,7 +307,8 @@ for (const scenario of cases) {
     assert.equal(response.headers.get('location'), scenario.location ?? null)
     if (scenario.htmlLang) assert.match(response.headers.get('content-type') ?? '', /^text\/html\b/)
     if (scenario.media) assert.equal(response.headers.get('content-type'), scenario.media)
-    if (scenario.static) assert.equal(response.headers.get('x-html-cache'), 'STATIC')
+    if (scenario.static && !workerOnly.skip)
+      assert.equal(response.headers.get('x-html-cache'), 'STATIC')
     if (scenario.vary) assert.match(response.headers.get('vary') ?? '', /Accept-Language, Cookie/i)
     if (scenario.setCookie) {
       assert.ok(response.headers.get('set-cookie')?.startsWith(scenario.setCookie))
@@ -325,7 +330,7 @@ for (const scenario of cases) {
   })
 }
 
-test('Chinese pages honor the path without storing a language preference', async () => {
+test('Chinese pages honor the path without storing a language preference', workerOnly, async () => {
   for (const path of ['/zh', '/zh/uses']) {
     const url = new URL(path, origin)
     const get = url.protocol === 'https:' ? httpsGet : httpGet
@@ -378,7 +383,7 @@ test('direct project search links keep the keyword as literal text', async () =>
   }
 })
 
-test('fingerprinted assets stay fresh in the browser', async () => {
+test('fingerprinted assets stay fresh in the browser', workerOnly, async () => {
   const home = await fetch(new URL('/uses', origin), { headers: { 'Accept-Language': 'en' } })
   const html = await home.text()
   const preload = html.match(/<link rel="preload" as="style" href="([^"]+)"/)
@@ -396,7 +401,7 @@ test('fingerprinted assets stay fresh in the browser', async () => {
   assert.doesNotMatch(avatar.headers.get('cache-control') ?? '', /immutable/)
 })
 
-test('prerendered HTML keeps language preference and cookies isolated', async () => {
+test('prerendered HTML keeps language preference and cookies isolated', workerOnly, async () => {
   for (const [path, locale] of [
     ['/', 'en'],
     ['/zh', 'zh'],
@@ -502,77 +507,148 @@ test('the English docs index alias reaches the English document in one redirect'
   assert.match(await document.text(), /<html lang="en"[ >]/)
 })
 
-test('homepage renders the profile and localized projects without router hydration', async () => {
-  const snapshot = JSON.parse(
-    await readFile(
-      new URL('../content/home-snapshot.generated.json', import.meta.url),
-      'utf8',
-    ).catch(() => readFile(new URL('../content/home-snapshot.json', import.meta.url), 'utf8')),
-  )
+test(
+  'homepage renders the profile and localized projects without router hydration',
+  workerOnly,
+  async () => {
+    const snapshot = JSON.parse(
+      await readFile(
+        new URL('../content/home-snapshot.generated.json', import.meta.url),
+        'utf8',
+      ).catch(() => readFile(new URL('../content/home-snapshot.json', import.meta.url), 'utf8')),
+    )
 
+    for (const [path, locale] of [
+      ['/', 'en'],
+      ['/zh', 'zh'],
+    ]) {
+      const headers = { 'Accept-Language': locale }
+      const response = await fetch(new URL(path, origin), { headers })
+      assert.equal(response.status, 200)
+      assert.equal(response.headers.get('x-html-cache'), 'STATIC')
+      assert.equal(response.headers.get('set-cookie'), null)
+      const html = await response.text()
+      const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]
+      assert.ok(main)
+      if (snapshot.profile.bio) assert.ok(main.includes(snapshot.profile.bio))
+      for (const project of snapshot[locale].slice(0, 6)) {
+        assert.ok(main.includes(project.name), project.name)
+        const description = project.tagline ?? project.description
+        if (description)
+          assert.ok(
+            main.includes(
+              description
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#x27;'),
+            ),
+          )
+      }
+      assert.doesNotMatch(
+        html,
+        /modulepreload|data-tsr-stream-part|\$tsr-stream-boundary|type="module"[^>]+src=/,
+      )
+      assert.doesNotMatch(main, /animate-pulse/)
+      assert.match(html, /rel="preload" as="style" href="\/assets\/[^"]+\.css"/)
+      assert.match(html, /requestIdleCallback\(load/)
+      assert.match(html, /data-home-theme/)
+      assert.match(html, /<button\b(?=[^>]*\bpopovertarget=)(?=[^>]*\bdata-home-menu=)/i)
+      assert.match(main, new RegExp(`<img\\b[^>]*data-home-wallpaper="${locale}"`))
+      assert.ok(main.includes(`src="/api/hero-background?locale=${locale}&amp;format=image"`))
+      assert.match(
+        main,
+        /srcSet="[^"]+width=800 800w,[^"]+width=1280 1280w,[^"]+width=1920 1920w"/i,
+      )
+      const mobileSource = main.match(/<picture><source\b[^>]*>/i)?.[0]
+      assert.ok(mobileSource)
+      assert.match(
+        mobileSource,
+        /media="\(max-width: 767px\), \(max-width: 1023px\) and \(pointer: coarse\)"/,
+      )
+      assert.match(mobileSource, /srcSet="[^"]+width=800 800w,[^"]+width=1280 1280w"/i)
+      assert.doesNotMatch(mobileSource, /1920/)
+      assert.doesNotMatch(main, /\bsrc="https:\/\/www\.bing\.com\//)
+
+      const etag = response.headers.get('etag')
+      assert.ok(etag)
+      const conditional = await fetch(new URL(path, origin), {
+        headers: { ...headers, 'If-None-Match': etag },
+      })
+      assert.equal(conditional.status, 304)
+      assert.equal(conditional.headers.get('x-html-cache'), 'STATIC')
+      const privateRequest = await fetch(new URL(path, origin), {
+        headers: { ...headers, Cookie: 'session=sample', 'If-None-Match': etag },
+      })
+      assert.equal(privateRequest.status, 200)
+      assert.equal(privateRequest.headers.get('x-html-cache'), null)
+      assert.match(privateRequest.headers.get('cache-control') ?? '', /private, no-store/)
+    }
+  },
+)
+
+test('project index ships static HTML that keeps its interactive filter', workerOnly, async () => {
   for (const [path, locale] of [
-    ['/', 'en'],
-    ['/zh', 'zh'],
+    ['/projects', 'en'],
+    ['/zh/projects', 'zh'],
   ]) {
-    const headers = { 'Accept-Language': locale }
-    const response = await fetch(new URL(path, origin), { headers })
+    const response = await fetch(new URL(path, origin), { headers: { 'Accept-Language': locale } })
     assert.equal(response.status, 200)
     assert.equal(response.headers.get('x-html-cache'), 'STATIC')
-    assert.equal(response.headers.get('set-cookie'), null)
     const html = await response.text()
-    const main = html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1]
-    assert.ok(main)
-    if (snapshot.profile.bio) assert.ok(main.includes(snapshot.profile.bio))
-    for (const project of snapshot[locale]) {
-      assert.ok(main.includes(project.name), project.name)
-      const description = project.tagline ?? project.description
-      if (description)
-        assert.ok(
-          main.includes(
-            description
-              .replaceAll('&', '&amp;')
-              .replaceAll('<', '&lt;')
-              .replaceAll('>', '&gt;')
-              .replaceAll('"', '&quot;')
-              .replaceAll("'", '&#x27;'),
-          ),
-        )
-    }
-    assert.doesNotMatch(
-      html,
-      /modulepreload|data-tsr-stream-part|\$tsr-stream-boundary|type="module"[^>]+src=/,
-    )
-    assert.doesNotMatch(main, /animate-pulse/)
-    assert.match(html, /rel="preload" as="style" href="\/assets\/[^"]+\.css"/)
-    assert.match(html, /requestIdleCallback\(load/)
-    assert.match(html, /data-home-theme/)
-    assert.match(html, /<button\b(?=[^>]*\bpopovertarget=)(?=[^>]*\bdata-home-menu=)/i)
-    assert.match(main, new RegExp(`<img\\b[^>]*data-home-wallpaper="${locale}"`))
-    assert.ok(main.includes(`src="/api/hero-background?locale=${locale}&amp;format=image"`))
-    assert.match(main, /srcSet="[^"]+width=800 800w,[^"]+width=1280 1280w,[^"]+width=1920 1920w"/i)
-    const mobileSource = main.match(/<picture><source\b[^>]*>/i)?.[0]
-    assert.ok(mobileSource)
-    assert.match(
-      mobileSource,
-      /media="\(max-width: 767px\), \(max-width: 1023px\) and \(pointer: coarse\)"/,
-    )
-    assert.match(mobileSource, /srcSet="[^"]+width=800 800w,[^"]+width=1280 1280w"/i)
-    assert.doesNotMatch(mobileSource, /1920/)
-    assert.doesNotMatch(main, /\bsrc="https:\/\/www\.bing\.com\//)
+    assert.match(html, new RegExp(`<html lang="${locale}"[ >]`))
+    assert.match(html, /<article\b/)
+    assert.match(html, /type="module"/)
+    assert.doesNotMatch(html, /data-home-menu=/)
+  }
+})
 
-    const etag = response.headers.get('etag')
-    assert.ok(etag)
-    const conditional = await fetch(new URL(path, origin), {
-      headers: { ...headers, 'If-None-Match': etag },
+test('pages, API responses, and assets send security headers', async () => {
+  for (const path of ['/', '/projects?keyword=guany', '/docs/herdr', '/llms.txt', '/avatar.png']) {
+    const { headers } = await fetch(new URL(path, origin), { headers: { 'Accept-Language': 'en' } })
+    if (path !== '/avatar.png' || !workerOnly.skip) {
+      assert.match(headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/, path)
+    }
+    assert.equal(headers.get('x-frame-options'), 'DENY', path)
+    assert.equal(headers.get('x-content-type-options'), 'nosniff', path)
+    assert.equal(headers.get('referrer-policy'), 'strict-origin-when-cross-origin', path)
+    assert.match(headers.get('permissions-policy') ?? '', /camera=\(\)/, path)
+  }
+})
+
+test('script policies match every executable inline script', async () => {
+  for (const path of [
+    '/',
+    '/zh/uses',
+    '/projects',
+    '/projects?keyword=guany',
+    '/docs/herdr',
+    '/docs/herdr',
+    '/projects/guany.me',
+  ]) {
+    const response = await fetch(new URL(path, origin), {
+      headers: { 'Accept-Language': path.startsWith('/zh') ? 'zh' : 'en' },
     })
-    assert.equal(conditional.status, 304)
-    assert.equal(conditional.headers.get('x-html-cache'), 'STATIC')
-    const privateRequest = await fetch(new URL(path, origin), {
-      headers: { ...headers, Cookie: 'session=sample', 'If-None-Match': etag },
-    })
-    assert.equal(privateRequest.status, 200)
-    assert.equal(privateRequest.headers.get('x-html-cache'), null)
-    assert.match(privateRequest.headers.get('cache-control') ?? '', /private, no-store/)
+    const policy = response.headers.get('content-security-policy') ?? ''
+    const sources = policy.match(/script-src ([^;]+)/)?.[1]
+    assert.ok(sources, path)
+    assert.doesNotMatch(policy, /,|unsafe-(?:inline|eval)/, path)
+    const nonce = sources.match(/'nonce-([^']+)'/)?.[1]
+    if (response.headers.get('x-html-cache')?.match(/STATIC|HIT/)) assert.equal(nonce, undefined)
+    let inline = 0
+    for (const [, attributes, script] of (await response.text()).matchAll(
+      /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
+    )) {
+      if (!script || /\ssrc=|application\/ld\+json/i.test(attributes)) continue
+      inline++
+      const hash = createHash('sha256').update(script).digest('base64')
+      assert.ok(
+        (nonce && attributes.includes(`nonce="${nonce}"`)) || sources.includes(`'sha256-${hash}'`),
+        `${path}: ${script.slice(0, 80)}`,
+      )
+    }
+    assert.ok(inline > 0, path)
   }
 })
 
@@ -581,7 +657,7 @@ test('homepage wallpaper endpoint accepts only supported locales', async () => {
   assert.equal(invalid.status, 400)
 })
 
-test('Uses ships compressed static HTML with a native copy control', async () => {
+test('Uses ships compressed static HTML with a native copy control', workerOnly, async () => {
   const url = new URL('/uses', origin)
   const identity = await fetch(url, {
     headers: { 'Accept-Language': 'en', 'Accept-Encoding': 'gzip;q=0, identity' },

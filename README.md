@@ -35,7 +35,7 @@ Cloudflare Workers Builds deploys the `main` branch with `pnpm build` and `wrang
 
 ```sh
 docker compose up -d --build --wait
-WORKER_PREVIEW_URL=http://127.0.0.1:3000 pnpm test:routes
+TEST_RUNTIME=node WORKER_PREVIEW_URL=http://127.0.0.1:3000 pnpm test:routes
 ```
 
 Use `.env.example` as a template for an optional Compose `.env` file. Set `HOST_PORT` to publish the container on another port. The container reads `GITHUB_OWNER`, `GITHUB_TOKEN`, and `SITE_CONFIG_URL` at runtime. It caches public data in each Node.js process.

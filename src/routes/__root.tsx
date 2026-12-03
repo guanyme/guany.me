@@ -1,4 +1,4 @@
-import { HeadContent, Scripts, createRootRoute, useParams } from '@tanstack/react-router'
+import { HeadContent, Scripts, createRootRoute, useParams, useRouter } from '@tanstack/react-router'
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { ThemeProvider, useTheme } from 'next-themes'
@@ -41,6 +41,7 @@ function NotFound() {
 }
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+  const nonce = useRouter().options.ssr?.nonce
   const locale = useDocumentLocale()
   return (
     <html
@@ -57,10 +58,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
           content={THEME_COLOR.light}
         />
         <meta name="theme-color" media="(prefers-color-scheme: dark)" content={THEME_COLOR.dark} />
-        <script>{idleWebAnalytics}</script>
+        <script nonce={nonce}>{idleWebAnalytics}</script>
       </head>
       <body>
         <ThemeProvider
+          nonce={nonce}
           attribute="class"
           defaultTheme="system"
           enableSystem
