@@ -32,8 +32,12 @@ export function isScriptlessDocument(pathname: string) {
   return prerenderedDocuments.has(pathname) && !hydratedDocuments.has(pathname)
 }
 
+// `Accept-Language: *` states no preference, so it counts as a missing header.
 export function chinesePathWithoutLanguageHeader(pathname: string, headers: Headers) {
-  return (pathname === '/zh' || pathname.startsWith('/zh/')) && !headers.get('Accept-Language')
+  return (
+    (pathname === '/zh' || pathname.startsWith('/zh/')) &&
+    (headers.get('Accept-Language') || '*') === '*'
+  )
 }
 export function acceptsGzip(header: string | null) {
   return (

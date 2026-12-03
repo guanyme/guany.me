@@ -334,7 +334,7 @@ test('Chinese pages honor the path without storing a language preference', worke
   for (const path of ['/zh', '/zh/uses']) {
     const url = new URL(path, origin)
     const get = url.protocol === 'https:' ? httpsGet : httpGet
-    for (const headers of [{}, { Cookie: 'PARAGLIDE_LOCALE=en' }]) {
+    for (const headers of [{}, { 'Accept-Language': '*' }, { Cookie: 'PARAGLIDE_LOCALE=en' }]) {
       const response = await new Promise((resolve, reject) =>
         get(url, { headers }, resolve).on('error', reject),
       )
