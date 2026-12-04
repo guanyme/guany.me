@@ -29,7 +29,7 @@ pnpm preview --ip 127.0.0.1 --port 4179
 
 In a second terminal, run `pnpm test:routes`. Set `WORKER_PREVIEW_URL` to test another preview address. Use `.dev.vars` for optional local settings such as `GITHUB_TOKEN` and `SITE_CONFIG_URL`. The `PUBLIC_DATA_CACHE` KV binding uses local storage in the preview.
 
-Cloudflare Workers Builds deploys the `main` branch with `pnpm build` and `wrangler deploy`. Configure `GITHUB_TOKEN` and `SITE_CONFIG_URL` as runtime secrets in the Worker settings.
+Workers Builds runs `pnpm check:worker` before deploying `main` or creating a branch preview. The command builds once and runs the route tests in a local Worker. Configure `GITHUB_TOKEN` and `SITE_CONFIG_URL` as runtime secrets in the Worker settings.
 
 ### Docker
 

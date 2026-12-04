@@ -21,7 +21,8 @@
     "lint": "oxlint src tests",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck",
+    "check:worker": "bash scripts/check-worker.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
