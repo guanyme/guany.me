@@ -4,6 +4,7 @@ set -euo pipefail
 pnpm build
 git diff --exit-code HEAD -- src/routeTree.gen.ts
 pnpm check
+pnpm test:properties
 
 preview_url=http://127.0.0.1:4179
 preview_log=$(mktemp)

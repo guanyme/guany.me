@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { get as httpGet } from 'node:http'
 import { get as httpsGet } from 'node:https'
 import { test } from 'node:test'
@@ -329,6 +329,45 @@ for (const scenario of cases) {
     }
   })
 }
+
+test('every public Markdown document is selected by URL and leaves language preference unchanged', async () => {
+  for (const locale of ['en', 'zh']) {
+    const directory = new URL(`../content/${locale}/docs/`, import.meta.url)
+    const docs = (await readdir(directory)).filter((name) => name.endsWith('.md'))
+    const documents = [
+      ...docs.map((name) => ({ path: `docs/${name}`, source: new URL(name, directory) })),
+      { path: 'uses.md', source: new URL('../pages/uses.md', directory) },
+    ]
+    const opposite = locale === 'en' ? 'zh' : 'en'
+    const prefixes = locale === 'en' ? ['', '/en'] : ['/zh']
+
+    for (const { path, source } of documents) {
+      const markdown = (await readFile(source, 'utf8')).replace(
+        /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/,
+        '',
+      )
+      for (const prefix of prefixes) {
+        const url = new URL(`${prefix}/${path}`, origin)
+        const response = await fetch(url, {
+          redirect: 'manual',
+          headers: {
+            'Accept-Language': opposite,
+            Cookie: `PARAGLIDE_LOCALE=${opposite}`,
+            'Sec-Fetch-Dest': 'document',
+          },
+        })
+        assert.equal(response.status, 200, url.pathname)
+        assert.equal(
+          response.headers.get('content-type'),
+          'text/markdown; charset=utf-8',
+          url.pathname,
+        )
+        assert.equal(response.headers.get('set-cookie'), null, url.pathname)
+        assert.equal(await response.text(), markdown.trimStart(), url.pathname)
+      }
+    }
+  }
+})
 
 test('Chinese pages honor the path without storing a language preference', workerOnly, async () => {
   for (const path of ['/zh', '/zh/uses']) {

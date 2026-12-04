@@ -60,28 +60,29 @@ export async function getLlmsResponse({ full }: { full: boolean }) {
     lines.push(`## ${m.projects_title({}, english)}`, '')
 
     if (full) {
-      for (let offset = 0; offset < repos.length; offset += README_CONCURRENCY) {
-        const batch = repos.slice(offset, offset + README_CONCURRENCY)
-        const sections = await Promise.all(
-          batch.map(async (repo) => {
-            const readme = await getRepoReadme(repo.full_name, repo.default_branch, baseLocale)
-            return [
-              '---',
-              '',
-              `## ${repo.name}`,
-              '',
-              ...(repo.description ? [repo.description, ''] : []),
-              `- Repo: ${repo.html_url}`,
-              ...(repo.homepage ? [`- Homepage: ${repo.homepage}`] : []),
-              ...(repo.language ? [`- Language: ${repo.language}`] : []),
-              `- Stars: ${repo.stargazers_count}`,
-              '',
-              ...(readme ? ['### README', '', readme.trim(), ''] : []),
-            ]
-          }),
-        )
-        lines.push(...sections.flat())
+      const unread = repos.entries()
+      const sections: string[][] = []
+      async function readRemaining() {
+        for (const [index, repo] of unread) {
+          const readme = await getRepoReadme(repo.full_name, repo.default_branch, baseLocale)
+          sections[index] = [
+            '---',
+            '',
+            `## ${repo.name}`,
+            '',
+            ...(repo.description ? [repo.description, ''] : []),
+            `- Repo: ${repo.html_url}`,
+            ...(repo.homepage ? [`- Homepage: ${repo.homepage}`] : []),
+            ...(repo.language ? [`- Language: ${repo.language}`] : []),
+            `- Stars: ${repo.stargazers_count}`,
+            '',
+            ...(readme ? ['### README', '', readme.trim(), ''] : []),
+          ]
+        }
       }
+      const readers = Math.min(repos.length, README_CONCURRENCY)
+      await Promise.all(Array.from({ length: readers }, readRemaining))
+      for (const section of sections) lines.push(...section)
     } else {
       for (const repo of repos) {
         lines.push(

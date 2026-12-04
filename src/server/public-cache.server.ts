@@ -56,12 +56,16 @@ export async function cachedPublicData<T>({
     return result.success ? result.data : undefined
   }
   const local = () => readEntry(localEntries.get(key))
+  const freshLocal = () => {
+    const entry = local()
+    return entry && entry.refreshAfter > Date.now() ? entry : undefined
+  }
   const valueOf = (entry: ReturnType<typeof local>) => {
     if ((!entry || entry.fallback) && canServeStale) markPublicDataFallback?.()
     return entry ? entry.value : fallback
   }
-  const hit = local()
-  if (hit && hit.refreshAfter > Date.now()) return valueOf(hit)
+  const hit = freshLocal()
+  if (hit) return valueOf(hit)
 
   let stored
   try {
@@ -74,17 +78,18 @@ export async function cachedPublicData<T>({
     remember(key, stale)
     return valueOf(stale)
   }
+  const usableStale = stale && (!canServeStale || canServeStale(stale.value)) ? stale : undefined
 
   const running = refreshLeases.get(key)
   if (running && running > Date.now()) {
-    if (stale) return valueOf(stale)
+    if (usableStale) return valueOf(usableStale)
     // Worker requests cannot await another request's I/O, so wait for plain data to be published.
     while (refreshLeases.get(key) === running && Date.now() < running) {
       await new Promise((done) => setTimeout(done, 50))
-      const cached = local()
+      const cached = freshLocal()
       if (cached) return valueOf(cached)
     }
-    return valueOf(local())
+    return valueOf(freshLocal())
   }
 
   const lease = Date.now() + refreshTimeout
@@ -112,9 +117,9 @@ export async function cachedPublicData<T>({
       )
       reportRefreshFailure?.()
       const entry = {
-        value: stale ? stale.value : fallback,
+        value: usableStale ? usableStale.value : fallback,
         refreshAfter: Date.now() + retryDelay,
-        fallback: stale ? stale.fallback : true,
+        fallback: usableStale ? usableStale.fallback : true,
       } satisfies NonNullable<ReturnType<typeof local>>
       if (refreshLeases.get(key) === lease) remember(key, entry)
       return valueOf(entry)
@@ -123,9 +128,9 @@ export async function cachedPublicData<T>({
     }
   }
 
-  if (stale && !stale.fallback && waitUntil && canServeStale?.(stale.value)) {
+  if (usableStale && !usableStale.fallback && waitUntil && canServeStale) {
     waitUntil(refresh())
-    return stale.value
+    return usableStale.value
   }
 
   return refresh()

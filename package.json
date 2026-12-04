@@ -18,6 +18,7 @@
     "typecheck": "paraglide-js compile && pnpm run worker:types && tsc --noEmit",
     "worker:types": "mkdir -p .wrangler && wrangler types .wrangler/worker-configuration.d.ts --include-main-module false",
     "test:routes": "node --test tests/worker-routes.test.mjs",
+    "test:properties": "node --test tests/cache-properties.test.mjs",
     "lint": "oxlint src tests",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
