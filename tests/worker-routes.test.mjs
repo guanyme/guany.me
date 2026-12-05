@@ -616,6 +616,7 @@ test(
       assert.match(html, /data-home-theme/)
       assert.match(html, /<button\b(?=[^>]*\bpopovertarget=)(?=[^>]*\bdata-home-menu=)/i)
       assert.match(main, new RegExp(`<img\\b[^>]*data-home-wallpaper="${locale}"`))
+      assert.match(main, /<img\b[^>]*data-home-wallpaper-pending=""/)
       assert.ok(main.includes(`src="/api/hero-background?locale=${locale}&amp;format=image"`))
       assert.match(
         main,

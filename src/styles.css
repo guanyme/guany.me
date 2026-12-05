@@ -188,6 +188,12 @@ html.dark {
   animation: fade-in-up 0.5s ease-out forwards;
 }
 
+@media (scripting: enabled) {
+  [data-home-wallpaper-pending] {
+    visibility: hidden;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

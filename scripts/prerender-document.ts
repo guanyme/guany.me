@@ -28,6 +28,7 @@ export async function writeStaticDocument(path: string, source: string) {
     const script = await readFile(new URL('./static-home.js', import.meta.url), 'utf8')
     document = document
       .replace(hydrationAssets, '')
+      .replace(' data-home-wallpaper=', ' data-home-wallpaper-pending="" data-home-wallpaper=')
       .replace('</body>', `<script>${script}</script></body>`)
   }
   await writeFile(`dist/client${asset}`, document)

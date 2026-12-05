@@ -16,15 +16,18 @@
 
   const wallpaper = document.querySelector('[data-home-wallpaper]')
   async function applyWallpaperPosition(image) {
-    const source = image.src
     try {
       const query = new URLSearchParams({ locale: image.dataset.homeWallpaper })
-      const response = await fetch('/api/hero-background?' + query)
+      const response = await fetch('/api/hero-background?' + query, {
+        signal: AbortSignal.timeout(1500),
+      })
       if (response.status !== 200) return
       const { position } = await response.json()
-      if (image.src === source) image.style.objectPosition = position
+      if (image.hasAttribute('data-home-wallpaper-pending')) image.style.objectPosition = position
     } catch {
-      // The image remains visible with its default position.
+      // Use the snapshot position when the live configuration is unavailable.
+    } finally {
+      image.removeAttribute('data-home-wallpaper-pending')
     }
   }
   if (wallpaper) {
@@ -35,11 +38,12 @@
       wallpaper.closest('picture')?.querySelector('source')?.removeAttribute('srcset')
       wallpaper.removeAttribute('srcset')
       if (fallback) wallpaper.src = fallback
+      wallpaper.removeAttribute('data-home-wallpaper-pending')
     }
     if (wallpaper.complete && !wallpaper.naturalWidth) useFallback()
     else {
       wallpaper.addEventListener('error', useFallback, { once: true })
-      void applyWallpaperPosition(wallpaper)
+      if (matchMedia('(scripting: enabled)').matches) void applyWallpaperPosition(wallpaper)
     }
   }
 
