@@ -18,6 +18,7 @@ export const Route = createFileRoute('/sitemap.xml')({
               return doc ? [sitemapEntry(`/docs/${slug}`, doc.lastUpdated)] : []
             }),
           ),
+          ...['/about', '/contact', '/privacy', '/api-docs'].map((path) => sitemapEntry(path)),
           sitemapEntry('/projects'),
           ...repos.map(({ name, updated_at }) =>
             sitemapEntry(`/projects/${encodeURIComponent(name)}`, updated_at),

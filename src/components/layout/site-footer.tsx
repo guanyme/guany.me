@@ -1,5 +1,5 @@
 import { m } from '#/paraglide/messages.js'
-import type { Locale } from '#/paraglide/runtime.js'
+import { baseLocale, type Locale } from '#/paraglide/runtime.js'
 
 export function SiteFooter({
   locale,
@@ -12,6 +12,7 @@ export function SiteFooter({
   avatar?: string
   name?: string
 }) {
+  const prefix = locale === baseLocale ? '' : '/' + locale
   return (
     <footer className="border-t border-border px-5 py-8">
       <div className="mx-auto max-w-6xl">
@@ -24,6 +25,12 @@ export function SiteFooter({
               © {copyrightYear} {name}
             </span>
           </div>
+          <nav className="flex flex-wrap justify-center gap-4 text-sm text-muted-foreground">
+            <a href={prefix + '/about'}>{m.nav_about({}, { locale })}</a>
+            <a href={prefix + '/contact'}>{m.nav_contact({}, { locale })}</a>
+            <a href={prefix + '/privacy'}>{m.nav_privacy({}, { locale })}</a>
+            <a href={prefix + '/api-docs'}>{m.nav_api({}, { locale })}</a>
+          </nav>
           <div className="text-sm text-muted-foreground">{m.footer_license({}, { locale })}</div>
         </div>
       </div>

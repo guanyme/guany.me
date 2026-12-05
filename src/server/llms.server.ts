@@ -33,8 +33,15 @@ export async function getLlmsResponse({ full }: { full: boolean }) {
       `${siteUrl}/docs/zsh.md. Chinese versions live under /zh, e.g. ` +
       `${siteUrl}/zh/docs/zsh.md.`,
     '',
+    '## About this site',
+    '',
+    entry('About', `${siteUrl}/about`, 'What the website covers.'),
+    entry('Contact', `${siteUrl}/contact`, 'Where to report issues and ask questions.'),
+    entry('Privacy', `${siteUrl}/privacy`, 'Site analytics, browser preferences, and contact.'),
+    '',
     '## Public API',
     '',
+    entry('API documentation', `${siteUrl}/api-docs`, 'Endpoints, examples, and error responses.'),
     entry(
       'OpenAPI specification',
       `${siteUrl}/openapi.json`,

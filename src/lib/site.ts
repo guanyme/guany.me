@@ -42,6 +42,12 @@ export function siteHead({
     ],
     links: [
       { rel: 'canonical', href: canonical },
+      ...(pathname === '/'
+        ? [
+            { rel: 'service-desc', href: '/openapi.json', type: 'application/json' },
+            { rel: 'service-doc', href: locale === 'zh' ? '/zh/api-docs' : '/api-docs' },
+          ]
+        : []),
       { rel: 'alternate', hrefLang: 'en', href: href('en') },
       { rel: 'alternate', hrefLang: 'zh', href: href('zh') },
     ],

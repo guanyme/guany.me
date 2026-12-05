@@ -740,3 +740,27 @@ test('negotiates Markdown without replacing public HTML or the 404 status', asyn
     assert.match(html.headers.get('content-type') ?? '', /^text\/html/)
   }
 })
+
+test('publishes site information and a discoverable API reference', async () => {
+  for (const path of [
+    '/about',
+    '/contact',
+    '/privacy',
+    '/api-docs',
+    '/zh/privacy',
+    '/zh/api-docs',
+  ]) {
+    const response = await fetch(new URL(path, origin), { headers: { Accept: 'text/markdown' } })
+    assert.equal(response.status, 200, path)
+    assert.match(response.headers.get('content-type') ?? '', /^text\/markdown/, path)
+    const markdown = await response.text()
+    assert.match(markdown, /^# /m, path)
+    if (path.endsWith('/api-docs')) assert.match(markdown, /openapi\.json/, path)
+  }
+  const response = await fetch(new URL('/api/missing-public-endpoint', origin), {
+    headers: { Accept: 'application/json' },
+  })
+  assert.equal(response.status, 404)
+  assert.match(response.headers.get('content-type') ?? '', /^application\/problem\+json/)
+  assert.equal((await response.json()).code, 'api_route_not_found')
+})

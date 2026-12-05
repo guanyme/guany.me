@@ -1,5 +1,6 @@
 import { fromHtml } from 'hast-util-from-html'
 import { toMdast } from 'hast-util-to-mdast'
+import { gfmToMarkdown } from 'mdast-util-gfm'
 import { toMarkdown } from 'mdast-util-to-markdown'
 
 export async function htmlToMarkdown(body: ReadableStream<Uint8Array> | null) {
@@ -25,9 +26,11 @@ export async function htmlToMarkdown(body: ReadableStream<Uint8Array> | null) {
   for (const node of remaining) {
     if (node.type !== 'element') continue
     if (node.tagName === 'main') {
-      return toMarkdown(toMdast({ type: 'root', children: node.children }))
+      return toMarkdown(toMdast({ type: 'root', children: node.children }), {
+        extensions: [gfmToMarkdown()],
+      })
     }
     remaining.push(...node.children)
   }
-  return toMarkdown(toMdast(tree))
+  return toMarkdown(toMdast(tree), { extensions: [gfmToMarkdown()] })
 }

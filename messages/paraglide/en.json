@@ -56,5 +56,12 @@
   "common_edit_on_github": "Edit this page on GitHub",
   "markdown_copy_code": "Copy code",
   "markdown_download_image": "Download image",
-  "markdown_download_file": "Download file"
+  "markdown_download_file": "Download file",
+  "home_intro_title": "Projects and practical setup guides",
+  "home_intro_body": "I write about the tools I use to develop software and publish the code behind my own projects. The guides cover shell setup, Git, editors, and terminal workflows. The uses page records my hardware and software setup so you can see the context behind those notes.",
+  "home_intro_api": "Read the public API documentation",
+  "nav_about": "About",
+  "nav_contact": "Contact",
+  "nav_privacy": "Privacy",
+  "nav_api": "API"
 }

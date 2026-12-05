@@ -35,6 +35,7 @@ function Home() {
   const { copyrightYear } = Route.useLoaderData()
 
   const background = snapshot.backgrounds[locale]
+  const prefix = locale === baseLocale ? '' : '/' + locale
   return (
     <>
       <HeroSection
@@ -43,6 +44,23 @@ function Home() {
         backgroundUrl={background?.url}
         backgroundPosition={background?.position}
       />
+      <section className="mx-auto max-w-3xl space-y-4 px-5 pt-12">
+        <h2 className="text-2xl font-semibold tracking-tight">
+          {m.home_intro_title({}, { locale })}
+        </h2>
+        <p className="leading-relaxed text-muted-foreground">{m.home_intro_body({}, { locale })}</p>
+        <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <a className="underline underline-offset-4" href={prefix + '/docs'}>
+            {m.nav_docs({}, { locale })}
+          </a>
+          <a className="underline underline-offset-4" href={prefix + '/uses'}>
+            {m.uses_title({}, { locale })}
+          </a>
+          <a className="underline underline-offset-4" href={prefix + '/api-docs'}>
+            {m.home_intro_api({}, { locale })}
+          </a>
+        </div>
+      </section>
       <section className="px-5 py-16">
         <div className="mx-auto max-w-6xl">
           <h2 className="animate-fade-in-up mb-10 text-center text-2xl font-semibold">
