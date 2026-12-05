@@ -30,6 +30,7 @@ export function siteHead({
       { title: pageTitle },
       { name: 'description', content: description },
       { property: 'og:type', content: 'website' },
+      { property: 'og:image', content: new URL('/avatar.png', siteUrl).href },
       { property: 'og:site_name', content: name },
       { property: 'og:locale', content: locale === 'zh' ? 'zh' : 'en_US' },
       { property: 'og:url', content: canonical },

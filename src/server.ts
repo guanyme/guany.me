@@ -1,3 +1,4 @@
+import { withMarkdown } from './server/markdown-response'
 import handler from '@tanstack/react-start/server-entry'
 import { documentNonce, noncePolicy, withSecurityHeaders } from '#/lib/security-headers'
 import { paraglideMiddleware } from '#/paraglide/server.js'
@@ -24,11 +25,17 @@ export async function serve(request: Request, runtime: RuntimeEnvironment): Prom
 
 export default {
   async fetch(request: Request): Promise<Response> {
-    const response = await serve(request, {
+    const runtime = {
       GITHUB_OWNER: process.env.GITHUB_OWNER,
       GITHUB_TOKEN: process.env.GITHUB_TOKEN,
       SITE_CONFIG_URL: process.env.SITE_CONFIG_URL,
-    })
-    return withSecurityHeaders(response)
+    }
+    return withSecurityHeaders(
+      await withMarkdown(
+        request,
+        (document) => serve(document, runtime),
+        /^\/zh(?:\/|$)/.test(new URL(request.url).pathname),
+      ),
+    )
   },
 }

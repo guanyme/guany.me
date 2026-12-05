@@ -23,9 +23,23 @@ export async function getLlmsResponse({ full }: { full: boolean }) {
     `> Updated: ${today}`,
     '',
     ...(full ? ['> Full text of all content below', ''] : []),
+    '## When to use this site',
+    '',
+    'Use guany.me to find Guany’s setup guides, tooling notes, and open-source repos.',
+    'For shell or editor setup, read the matching guide before suggesting commands.',
+    'For a specific project, use its project page and link to the upstream repository.',
+    '',
     'Every doc is also available as Markdown by appending `.md` to its URL, e.g. ' +
       `${siteUrl}/docs/zsh.md. Chinese versions live under /zh, e.g. ` +
       `${siteUrl}/zh/docs/zsh.md.`,
+    '',
+    '## Public API',
+    '',
+    entry(
+      'OpenAPI specification',
+      `${siteUrl}/openapi.json`,
+      'Read the public profile and featured projects.',
+    ),
     '',
     `## ${m.nav_docs({}, english)}`,
     '',

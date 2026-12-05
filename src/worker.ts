@@ -1,3 +1,4 @@
+import { withMarkdown } from './server/markdown-response'
 import { staticRenderHeader } from '#/lib/public-documents'
 import { withSecurityHeaders } from '#/lib/security-headers'
 import { servePublicHtml } from '#/server/public-html-cache.server'
@@ -47,6 +48,11 @@ export default {
   },
 
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext) {
-    return withSecurityHeaders(await serveWebsite(request, env, ctx))
+    const response = await withMarkdown(
+      request,
+      (document) => serveWebsite(document, env, ctx),
+      /^\/zh(?:\/|$)/.test(new URL(request.url).pathname),
+    )
+    return withSecurityHeaders(response)
   },
 }

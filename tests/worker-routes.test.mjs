@@ -715,3 +715,28 @@ test('Uses ships compressed static HTML with a native copy control', workerOnly,
   assert.match(html, /data-copy-markdown=/)
   assert.doesNotMatch(html, /modulepreload|data-tsr-stream-part/)
 })
+
+test('negotiates Markdown without replacing public HTML or the 404 status', async () => {
+  for (const [path, status] of [
+    ['/', 200],
+    ['/markdown-missing-page-example', 404],
+  ]) {
+    const url = new URL(path, origin)
+    const markdown = await fetch(url, { headers: { Accept: 'text/markdown' } })
+    assert.equal(markdown.status, status)
+    assert.match(markdown.headers.get('content-type') ?? '', /^text\/markdown/)
+    assert.ok(
+      markdown.headers
+        .get('vary')
+        ?.split(/, */)
+        .some((value) => value.toLowerCase() === 'accept'),
+    )
+    assert.match(
+      await markdown.text(),
+      status === 200 ? /^# Guany/m : /\[sitemap\]\(\/sitemap\.xml\)/,
+    )
+    const html = await fetch(url, { headers: { Accept: 'text/markdown;q=0, text/html' } })
+    assert.equal(html.status, status)
+    assert.match(html.headers.get('content-type') ?? '', /^text\/html/)
+  }
+})

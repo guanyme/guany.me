@@ -20,6 +20,8 @@ export function webSiteJsonLd({
       '@type': 'Person',
       name: 'Guany',
       url: siteUrl,
+      description: 'Author of the projects, technical guides, and setup notes on guany.me.',
+      sameAs: ['https://github.com/guanyme'],
     },
   }
 }

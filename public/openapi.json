@@ -1,0 +1,205 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "guany.me public API",
+    "description": "Read public profile and project data from Guany\u2019s website.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/github/user": {
+      "get": {
+        "operationId": "getGuanyProfile",
+        "description": "Return the public GitHub profile featured on guany.me.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "login": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": ["string", "null"]
+                    },
+                    "bio": {
+                      "type": ["string", "null"]
+                    },
+                    "location": {
+                      "type": ["string", "null"]
+                    },
+                    "avatar_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "html_url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "public_repos": {
+                      "type": "number"
+                    },
+                    "followers": {
+                      "type": "number"
+                    },
+                    "following": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "login",
+                    "id",
+                    "name",
+                    "bio",
+                    "location",
+                    "avatar_url",
+                    "html_url",
+                    "public_repos",
+                    "followers",
+                    "following"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The upstream profile is unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "number"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/github/repos": {
+      "get": {
+        "operationId": "listGuanyProjects",
+        "description": "Return up to six public GitHub repositories featured on guany.me.",
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "number"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "full_name": {
+                        "type": "string"
+                      },
+                      "html_url": {
+                        "type": "string",
+                        "format": "uri"
+                      },
+                      "description": {
+                        "type": ["string", "null"]
+                      },
+                      "homepage": {
+                        "type": ["string", "null"]
+                      },
+                      "language": {
+                        "type": ["string", "null"]
+                      },
+                      "stargazers_count": {
+                        "type": "number"
+                      },
+                      "forks_count": {
+                        "type": "number"
+                      },
+                      "updated_at": {
+                        "type": "string"
+                      },
+                      "default_branch": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "full_name",
+                      "html_url",
+                      "description",
+                      "homepage",
+                      "language",
+                      "stargazers_count",
+                      "forks_count",
+                      "updated_at",
+                      "default_branch"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The upstream repository list is unavailable.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "number"
+                    },
+                    "detail": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["type", "title", "status", "detail", "error"]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
