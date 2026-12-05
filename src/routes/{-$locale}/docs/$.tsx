@@ -48,20 +48,20 @@ function Document() {
   const { prev, next } = getDocNavigation(doc.slug)
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pt-4">
-      <aside className="fixed top-24 hidden max-h-[calc(100vh-6rem)] w-60 overflow-y-auto pr-2 pb-8 lg:left-4 lg:block xl:left-[calc((100vw-80rem)/2+1rem)]">
+    <div className="mx-auto max-w-7xl px-4 pt-8 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[15rem_minmax(0,1fr)_15rem]">
+      <aside className="sticky top-24 hidden max-h-[calc(100dvh-6rem)] self-start overflow-y-auto pr-2 pb-8 lg:block">
         <DocsNav locale={locale} />
       </aside>
-      <div className="min-w-0 py-8 lg:ml-[17rem]">
+      <div className="min-w-0 pt-4 pb-8">
         <div className="mb-4 flex justify-end xl:hidden">
           <CopyMarkdownButton content={doc.markdown} locale={locale} />
         </div>
-        <article className="max-w-none min-w-0 xl:mr-[17rem] [&_:is(h2,h3,h4,h5,h6)]:scroll-mt-[5.5rem]">
+        <article className="max-w-none min-w-0 [&_:is(h2,h3,h4,h5,h6)]:scroll-mt-[5.5rem]">
           <MarkdownView trusted locale={locale}>
             {doc.markdown}
           </MarkdownView>
         </article>
-        <footer className="mt-16 border-t pt-6 xl:mr-[17rem]">
+        <footer className="mt-16 border-t pt-6">
           <ContentFooter
             editUrl={`https://github.com/guanyme/guany.me/edit/main/content/${doc.sourcePath}`}
             locale={locale}
@@ -70,8 +70,8 @@ function Document() {
             next={next ? { title: docItemTitle(next, locale), slug: next.slug } : undefined}
           />
         </footer>
-        <DocsToc key={`${locale}/${doc.slug}`} toc={toc} markdown={doc.markdown} locale={locale} />
       </div>
+      <DocsToc key={`${locale}/${doc.slug}`} toc={toc} markdown={doc.markdown} locale={locale} />
     </div>
   )
 }

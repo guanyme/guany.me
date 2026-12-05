@@ -1,3 +1,4 @@
+import { Button as ButtonPrimitive } from '@base-ui/react/button'
 import { useId, type ReactNode } from 'react'
 import { buttonVariants } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
@@ -16,7 +17,7 @@ export function HomeMenu({
   const id = useId()
   return (
     <>
-      <button
+      <ButtonPrimitive
         type="button"
         popoverTarget={id}
         data-home-menu
@@ -28,7 +29,7 @@ export function HomeMenu({
         }
       >
         {trigger}
-      </button>
+      </ButtonPrimitive>
       <div
         id={id}
         popover="auto"

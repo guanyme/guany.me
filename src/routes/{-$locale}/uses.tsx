@@ -29,7 +29,7 @@ export const Route = createFileRoute('/{-$locale}/uses')({
 function Uses() {
   const { content, locale } = Route.useLoaderData()
   return (
-    <div className="mx-auto max-w-4xl px-4 pt-8 pb-24">
+    <div className="mx-auto max-w-4xl px-4 py-8">
       <div className="mb-8 flex items-center justify-end">
         <CopyMarkdownButton content={content.markdown} locale={locale} staticDocument />
       </div>

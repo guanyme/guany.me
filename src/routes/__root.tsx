@@ -52,6 +52,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     >
       <head>
         <HeadContent />
+        <script type="application/json" id="ui-dependencies">
+          {'{"@base-ui/react":"https://base-ui.com/"}'}
+        </script>
         <meta
           name="theme-color"
           media="(prefers-color-scheme: light)"

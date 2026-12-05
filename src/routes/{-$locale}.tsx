@@ -2,6 +2,7 @@ import { Link, Outlet, createFileRoute, useLocation } from '@tanstack/react-rout
 import { Languages } from 'lucide-react'
 import { HomeMenu, homeMenuLink } from '#/components/home/home-menu'
 import { isScriptlessDocument } from '#/lib/public-documents'
+import { SiteFooter } from '#/components/layout/site-footer'
 import { SiteHeader } from '#/components/layout/site-header'
 import { Button } from '#/components/ui/button'
 import {
@@ -29,17 +30,19 @@ export const Route = createFileRoute('/{-$locale}')({
     },
   },
   beforeLoad: ({ params }) => ({ locale: params.locale ?? baseLocale }),
+  loader: () => ({ copyrightYear: new Date().getUTCFullYear() }),
   component: LocaleLayout,
 })
 
 function LocaleLayout() {
   const { locale } = Route.useRouteContext()
+  const { copyrightYear } = Route.useLoaderData()
   const pathname = useLocation({ select: ({ pathname }) => pathname })
   const staticDocument = isScriptlessDocument(pathname)
   const suffix = pathname.endsWith('/uses') ? '/uses' : ''
 
   return (
-    <div className="flex min-h-full flex-col">
+    <div id="react-root" className="flex min-h-dvh flex-col">
       <a
         href="#main-content"
         className="sr-only rounded-md bg-background px-4 py-2 text-foreground shadow-md focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60]"
@@ -131,6 +134,7 @@ function LocaleLayout() {
       <main id="main-content" tabIndex={-1} className="flex-1 pt-16">
         <Outlet />
       </main>
+      <SiteFooter locale={locale} copyrightYear={copyrightYear} avatar="/images/avatar-256.webp" />
     </div>
   )
 }

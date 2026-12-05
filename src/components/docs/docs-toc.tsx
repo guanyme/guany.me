@@ -74,7 +74,7 @@ export function DocsToc({ toc, markdown, locale }: DocsTocProps) {
   }, [navigate, toc])
 
   return (
-    <aside className="fixed top-24 right-4 hidden max-h-[calc(100vh-6rem)] w-60 flex-col xl:flex 2xl:right-[calc((100vw-80rem)/2+1rem)]">
+    <aside className="sticky top-24 hidden max-h-[calc(100dvh-6rem)] flex-col self-start xl:flex">
       <CopyMarkdownButton content={markdown} locale={locale} className="mb-4 w-full shrink-0" />
       {toc.length > 0 && (
         <>

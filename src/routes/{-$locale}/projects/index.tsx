@@ -50,7 +50,7 @@ function Projects() {
       : m.projects_no_projects({}, { locale })
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pt-8 pb-24">
+    <div className="mx-auto max-w-4xl px-4 py-8">
       <h1 className="mb-8 text-3xl font-bold">{m.projects_title({}, { locale })}</h1>
       <div className="sticky top-20 z-40 mb-6">
         <div className="relative">

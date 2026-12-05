@@ -58,7 +58,7 @@ function CopyCloneButton({ fullName, locale }: { fullName: string; locale: Local
 
 function ProjectNotFound() {
   const { locale } = Route.useRouteContext()
-  return <p className="mx-auto max-w-4xl px-4 pt-8 pb-24">{m.projects_not_found({}, { locale })}</p>
+  return <p className="mx-auto max-w-4xl px-4 py-8">{m.projects_not_found({}, { locale })}</p>
 }
 
 function Project() {
@@ -77,7 +77,7 @@ function Project() {
   })
 
   return (
-    <div className="mx-auto max-w-4xl px-4 pt-8 pb-24">
+    <div className="mx-auto max-w-4xl px-4 py-8">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }}

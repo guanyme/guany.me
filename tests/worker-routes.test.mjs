@@ -705,7 +705,7 @@ test('script policies match every executable inline script', async () => {
     for (const [, attributes, script] of (await response.text()).matchAll(
       /<script\b([^>]*)>([\s\S]*?)<\/script>/gi,
     )) {
-      if (!script || /\ssrc=|application\/ld\+json/i.test(attributes)) continue
+      if (!script || /\ssrc=|\stype="application\/(?:ld\+)?json"/i.test(attributes)) continue
       inline++
       const hash = createHash('sha256').update(script).digest('base64')
       assert.ok(
