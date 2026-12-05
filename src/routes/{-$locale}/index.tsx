@@ -49,6 +49,9 @@ function Home() {
           {m.home_intro_title({}, { locale })}
         </h2>
         <p className="leading-relaxed text-muted-foreground">{m.home_intro_body({}, { locale })}</p>
+        <p className="leading-relaxed text-muted-foreground">
+          {m.home_intro_examples({}, { locale })}
+        </p>
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
           <a className="underline underline-offset-4" href={prefix + '/docs'}>
             {m.nav_docs({}, { locale })}

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "guany.me public API",
-    "description": "Read public profile and project data from Guany\u2019s website.",
+    "description": "Read public profile and project data from Guany’s website.",
     "version": "1.0.0"
   },
   "servers": [
@@ -27,7 +27,9 @@
                       "type": "string"
                     },
                     "id": {
-                      "type": "number"
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Numeric GitHub account identifier."
                     },
                     "name": {
                       "type": ["string", "null"]
@@ -47,13 +49,16 @@
                       "format": "uri"
                     },
                     "public_repos": {
-                      "type": "number"
+                      "type": "integer",
+                      "minimum": 0
                     },
                     "followers": {
-                      "type": "number"
+                      "type": "integer",
+                      "minimum": 0
                     },
                     "following": {
-                      "type": "number"
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -67,7 +72,21 @@
                     "public_repos",
                     "followers",
                     "following"
-                  ]
+                  ],
+                  "title": "GitHubProfile",
+                  "additionalProperties": false
+                },
+                "example": {
+                  "login": "guanyme",
+                  "id": 1234,
+                  "name": "Guany",
+                  "bio": null,
+                  "location": null,
+                  "avatar_url": "https://avatars.githubusercontent.com/u/1234",
+                  "html_url": "https://github.com/guanyme",
+                  "public_repos": 9,
+                  "followers": 35,
+                  "following": 0
                 }
               }
             }
@@ -80,13 +99,15 @@
                   "type": "object",
                   "properties": {
                     "type": {
-                      "type": "string"
+                      "type": "string",
+                      "format": "uri-reference"
                     },
                     "title": {
                       "type": "string"
                     },
                     "status": {
-                      "type": "number"
+                      "type": "integer",
+                      "const": 502
                     },
                     "detail": {
                       "type": "string"
@@ -95,7 +116,16 @@
                       "type": "string"
                     }
                   },
-                  "required": ["type", "title", "status", "detail", "error"]
+                  "required": ["type", "title", "status", "detail", "error"],
+                  "title": "ProblemDetails",
+                  "additionalProperties": false
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Bad Gateway",
+                  "status": 502,
+                  "detail": "Failed to fetch GitHub user",
+                  "error": "Failed to fetch GitHub user"
                 }
               }
             }
@@ -118,7 +148,8 @@
                     "type": "object",
                     "properties": {
                       "id": {
-                        "type": "number"
+                        "type": "integer",
+                        "minimum": 0
                       },
                       "name": {
                         "type": "string"
@@ -134,19 +165,23 @@
                         "type": ["string", "null"]
                       },
                       "homepage": {
-                        "type": ["string", "null"]
+                        "type": ["string", "null"],
+                        "format": "uri"
                       },
                       "language": {
                         "type": ["string", "null"]
                       },
                       "stargazers_count": {
-                        "type": "number"
+                        "type": "integer",
+                        "minimum": 0
                       },
                       "forks_count": {
-                        "type": "number"
+                        "type": "integer",
+                        "minimum": 0
                       },
                       "updated_at": {
-                        "type": "string"
+                        "type": "string",
+                        "format": "date-time"
                       },
                       "default_branch": {
                         "type": "string"
@@ -164,9 +199,29 @@
                       "forks_count",
                       "updated_at",
                       "default_branch"
-                    ]
+                    ],
+                    "title": "GitHubRepository",
+                    "additionalProperties": false
+                  },
+                  "title": "FeaturedRepositories",
+                  "minItems": 1,
+                  "maxItems": 6
+                },
+                "example": [
+                  {
+                    "id": 1217853373,
+                    "name": "guany.me",
+                    "full_name": "guanyme/guany.me",
+                    "html_url": "https://github.com/guanyme/guany.me",
+                    "description": "Guany’s website",
+                    "homepage": "https://guany.me/",
+                    "language": "TypeScript",
+                    "stargazers_count": 1,
+                    "forks_count": 0,
+                    "updated_at": "2026-11-12T08:32:35Z",
+                    "default_branch": "main"
                   }
-                }
+                ]
               }
             }
           },
@@ -178,13 +233,15 @@
                   "type": "object",
                   "properties": {
                     "type": {
-                      "type": "string"
+                      "type": "string",
+                      "format": "uri-reference"
                     },
                     "title": {
                       "type": "string"
                     },
                     "status": {
-                      "type": "number"
+                      "type": "integer",
+                      "const": 500
                     },
                     "detail": {
                       "type": "string"
@@ -193,7 +250,16 @@
                       "type": "string"
                     }
                   },
-                  "required": ["type", "title", "status", "detail", "error"]
+                  "required": ["type", "title", "status", "detail", "error"],
+                  "title": "ProblemDetails",
+                  "additionalProperties": false
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Internal Server Error",
+                  "status": 500,
+                  "detail": "Failed to fetch GitHub repos",
+                  "error": "Failed to fetch GitHub repos"
                 }
               }
             }

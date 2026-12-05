@@ -17,7 +17,7 @@ export function ProjectCard({
   const animation = featuredIndex === undefined ? '' : 'animate-fade-in-up'
   return (
     <article
-      className={`group relative flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm transition-[border-color,box-shadow,translate] hover:-translate-y-1 hover:border-primary hover:shadow-lg ${animation}`}
+      className={`group project-card ${animation}`}
       style={
         featuredIndex === undefined
           ? undefined
@@ -31,11 +31,9 @@ export function ProjectCard({
         aria-label={repo.name}
       />
 
-      <div className="pointer-events-none relative z-0 flex flex-1 flex-col gap-3">
+      <div className="project-card-body">
         <div className="flex items-start justify-between gap-3">
-          <Heading className="flex-1 truncate font-semibold transition-colors group-hover:text-primary">
-            {repo.name}
-          </Heading>
+          <Heading className="project-card-title">{repo.name}</Heading>
           <div className="flex shrink-0 items-center gap-3">
             {repo.stargazers_count > 0 && (
               <span className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -56,20 +54,14 @@ export function ProjectCard({
         </p>
       </div>
 
-      <div className="pointer-events-none relative z-0 mt-auto flex items-center justify-between pt-2">
-        {repo.language ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-2.5 py-1 text-xs font-medium text-primary-foreground">
-            {repo.language}
-          </span>
-        ) : (
-          <div />
-        )}
+      <div className="project-card-footer">
+        {repo.language ? <span className="project-card-language">{repo.language}</span> : <div />}
         {repo.homepage && (
           <a
             href={repo.homepage}
             target="_blank"
             rel="noopener noreferrer"
-            className="pointer-events-auto relative z-10 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            className="project-card-website"
             title={m.projects_visit_website({}, { locale })}
             aria-label={m.projects_visit_website({}, { locale })}
           >

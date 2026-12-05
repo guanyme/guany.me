@@ -236,3 +236,29 @@ html.dark {
 .group.relative.my-4.inline-block:has(img.dark\:hidden) {
   @apply dark:hidden;
 }
+
+@layer components {
+  .project-card {
+    @apply relative flex flex-col gap-3 rounded-xl border border-border bg-card p-5 shadow-sm transition-[border-color,box-shadow,translate] hover:-translate-y-1 hover:border-primary hover:shadow-lg;
+  }
+
+  .project-card-body {
+    @apply pointer-events-none relative z-0 flex flex-1 flex-col gap-3;
+  }
+
+  .project-card-title {
+    @apply flex-1 truncate font-semibold transition-colors group-hover:text-primary;
+  }
+
+  .project-card-footer {
+    @apply pointer-events-none relative z-0 mt-auto flex items-center justify-between pt-2;
+  }
+
+  .project-card-language {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-primary/90 px-2.5 py-1 text-xs font-medium text-primary-foreground;
+  }
+
+  .project-card-website {
+    @apply pointer-events-auto relative z-10 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground;
+  }
+}

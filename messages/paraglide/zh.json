@@ -59,6 +59,7 @@
   "markdown_download_file": "下载文件",
   "home_intro_title": "项目与开发环境指南",
   "home_intro_body": "这里记录日常开发中使用的工具，也公开我自己做的项目和配置。文档涵盖 Shell、Git、编辑器和终端工作流，适合用来搭建自己的开发环境，或者检查已有配置中的具体步骤。使用清单记录这些笔记对应的软硬件环境，方便你判断是否适用于自己的设备。",
+  "home_intro_examples": "准备新电脑的开发环境时，可以先看 Shell 和编辑器的配置指南。想找现成的参考，可以从下面的 PowerShell 配置、VS Code 配置和 Vitesse 主题入手。每个项目都附有源代码链接，仓库有 README 时也可以在项目页直接阅读。",
   "home_intro_api": "查看公开 API 文档",
   "nav_about": "关于",
   "nav_contact": "联系",

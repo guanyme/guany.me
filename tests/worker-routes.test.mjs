@@ -4,11 +4,32 @@ import { readFile, readdir } from 'node:fs/promises'
 import { get as httpGet } from 'node:http'
 import { get as httpsGet } from 'node:https'
 import { test } from 'node:test'
+import { z } from 'zod'
 
 const origin = process.env.WORKER_PREVIEW_URL ?? 'http://127.0.0.1:4179'
 
 // The Node.js build has no prerendered documents or Workers asset headers.
 const workerOnly = { skip: process.env.TEST_RUNTIME === 'node' }
+
+test('public GitHub API responses match the OpenAPI contract', async () => {
+  const { paths } = await fetch(new URL('/openapi.json', origin)).then((response) =>
+    response.json(),
+  )
+
+  for (const [path, { get }] of Object.entries(paths)) {
+    for (const { content } of Object.values(get.responses)) {
+      for (const { schema, example } of Object.values(content)) {
+        z.fromJSONSchema(schema).parse(example)
+      }
+    }
+
+    const response = await fetch(new URL(path, origin))
+    const mediaType = response.headers.get('content-type')?.split(';')[0]
+    const contract = get.responses[response.status]?.content[mediaType]
+    assert.ok(contract, `${path} returned undocumented ${response.status} ${mediaType}`)
+    z.fromJSONSchema(contract.schema).parse(await response.json())
+  }
+})
 
 const cases = [
   {
