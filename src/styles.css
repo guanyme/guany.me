@@ -262,3 +262,19 @@ html.dark {
     @apply pointer-events-auto relative z-10 rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground;
   }
 }
+
+.site-information-prose [data-streamdown='heading-1'] {
+  @apply mb-3 text-3xl font-semibold tracking-tight text-pretty sm:text-4xl;
+}
+
+.site-information-prose [data-streamdown='heading-1'] + p {
+  @apply mb-6 border-b border-border pb-6 leading-relaxed text-pretty text-muted-foreground;
+}
+
+.site-information-prose [data-streamdown='heading-2'] {
+  @apply mt-6 text-lg font-semibold tracking-tight;
+}
+
+.site-information-prose [data-streamdown='heading-2'] > code {
+  @apply bg-transparent p-0 text-inherit;
+}

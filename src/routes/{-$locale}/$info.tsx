@@ -31,8 +31,8 @@ export const Route = createFileRoute('/{-$locale}/$info')({
 function InformationPage() {
   const { content, locale } = Route.useLoaderData()
   return (
-    <article className="mx-auto w-full max-w-3xl px-5 py-12 sm:py-20">
-      <MarkdownView trusted locale={locale}>
+    <article className="mx-auto w-full max-w-3xl px-5 pt-9 pb-14 sm:px-6 sm:pt-14 sm:pb-20">
+      <MarkdownView trusted locale={locale} className="site-information-prose">
         {content.markdown}
       </MarkdownView>
     </article>

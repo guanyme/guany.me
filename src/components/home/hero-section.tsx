@@ -41,7 +41,7 @@ export function HeroSection({
       </picture>
       <div className="absolute inset-0 bg-linear-to-b from-transparent via-background/30 to-background/95" />
 
-      <div className="relative z-10 flex min-h-125 items-center justify-center px-5 py-20">
+      <div className="relative z-10 flex min-h-88 items-center justify-center px-5 py-12 sm:min-h-104 sm:py-16">
         <div className="animate-fade-in-up flex flex-col items-center text-center">
           <div className="mb-6">
             <img
@@ -56,7 +56,7 @@ export function HeroSection({
           <p className="mb-6 max-w-md text-lg text-foreground">
             {user.bio || m.home_description({}, { locale })}
           </p>
-          <div className="mb-8 flex flex-wrap items-center justify-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-6">
             {user.location && (
               <div className="flex items-center gap-1 text-sm text-foreground">
                 <MapPin className="size-4" />
