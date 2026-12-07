@@ -32,6 +32,7 @@ description: '开发环境操作指南：操作系统、终端、shell、开发�
 - [Vite+](./viteplus)
 - [Codex](./codex)
 - [Claude Code](./claude-code)
+- [Antigravity CLI](./agy)
 - [Grok](./grok)
 - [fastfetch](./fastfetch)
 - [Raycast](./raycast)

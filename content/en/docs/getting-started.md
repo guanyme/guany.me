@@ -32,6 +32,7 @@ Operating systems, networking, terminals, shells, development tools and AI tools
 - [Vite+](./viteplus)
 - [Codex](./codex)
 - [Claude Code](./claude-code)
+- [Antigravity CLI](./agy)
 - [Grok](./grok)
 - [fastfetch](./fastfetch)
 - [Raycast](./raycast)
