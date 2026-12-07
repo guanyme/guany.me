@@ -6,6 +6,14 @@ description: '在终端启动 Google Antigravity CLI，并通过 Zsh 函数配�
 
 `agy` 是 Google Antigravity 的终端命令。安装后用 `agy --version` 检查版本，用 `agy --help` 查看可用命令。[官方安装指南](https://antigravity.google/docs/cli/install/)
 
+## 全局规则
+
+Antigravity 桌面 App 和 CLI 都会读取 `~/.gemini/AGENTS.md`，规则适用于所有本地项目。要让 Agent 使用简体中文回复，在该文件中加入下面这行。[官方规则说明](https://antigravity.google/docs/rules/)
+
+```md
+- 始终使用简体中文回复。
+```
+
 ## 工具权限
 
 如果只想在当前会话里跳过大部分工具审批提示，可以在信任的工作区运行以下命令。
