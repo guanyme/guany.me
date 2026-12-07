@@ -1,40 +1,12 @@
 ---
-description: 'OpenAI Codex CLI global instructions, MCP servers, shell functions and resume commands.'
+description: 'OpenAI Codex CLI shell functions and resume commands.'
 ---
 
 # Codex
 
-Codex is OpenAI's command-line coding tool (Codex CLI). This page covers its global instructions, MCP servers, shell functions and common commands.
+Codex is OpenAI's command-line coding tool (Codex CLI). This page covers its shell functions and common commands.
 
 ## Configuration
-
-Codex keeps its config files in the `~/.codex` directory.
-
-### Global instructions
-
-Put the following in `~/.codex/AGENTS.md`:
-
-```markdown
-- Always respond in Chinese-simplified
-```
-
-### MCP servers
-
-Add the following to `~/.codex/config.toml`:
-
-```toml
-[mcp_servers.claude-code]
-command = "claude"
-args = ["mcp", "serve"]
-
-[mcp_servers.context7]
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
-
-[mcp_servers.shadcn]
-command = "npx"
-args = ["shadcn@latest", "mcp"]
-```
 
 ### Shell function
 

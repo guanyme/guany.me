@@ -1,14 +1,14 @@
 ---
-description: 'Claude Code settings, MCP servers, common commands and shell functions.'
+description: 'Claude Code settings, common commands and shell functions.'
 ---
 
 # Claude Code
 
-Claude Code is Anthropic's command-line coding tool. This page covers its settings file, MCP servers, common commands and shell functions.
+Claude Code is Anthropic's command-line coding tool. This page covers its settings file, common commands and shell functions.
 
 ## Configuration
 
-Claude Code is configured through a settings file, MCP servers and optional shell functions.
+Claude Code is configured through a settings file and optional shell functions.
 
 ### Settings
 
@@ -25,33 +25,7 @@ Put the following in the settings file:
     "commit": "",
     "pr": ""
   },
-  "language": "chinese",
   "skipDangerousModePermissionPrompt": true
-}
-```
-
-### MCP servers
-
-Add the following to `~/.claude.json`:
-
-```json
-{
-  "mcpServers": {
-    "codex": {
-      "command": "codex",
-      "args": ["mcp-server"]
-    },
-    "context7": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"]
-    },
-    "shadcn": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["shadcn@latest", "mcp"]
-    }
-  }
 }
 ```
 

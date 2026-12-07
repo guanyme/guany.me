@@ -1,10 +1,10 @@
 ---
-description: 'OpenAI Codex CLI 的全局指令、MCP 服务器、shell 函数和会话续接命令。'
+description: 'OpenAI Codex CLI 的全局指令、shell 函数和会话续接命令。'
 ---
 
 # Codex
 
-Codex 是 OpenAI 的命令行编码工具（Codex CLI）。本页介绍它的全局指令、MCP 服务器、shell 函数和常用命令。
+Codex 是 OpenAI 的命令行编码工具（Codex CLI）。本页介绍它的全局指令、shell 函数和常用命令。
 
 ## 配置 {#configuration}
 
@@ -16,24 +16,6 @@ Codex 的配置文件都在 `~/.codex` 目录下。
 
 ```markdown
 - Always respond in Chinese-simplified
-```
-
-### MCP 服务器 {#mcp-servers}
-
-在 `~/.codex/config.toml` 里加上：
-
-```toml
-[mcp_servers.claude-code]
-command = "claude"
-args = ["mcp", "serve"]
-
-[mcp_servers.context7]
-command = "npx"
-args = ["-y", "@upstash/context7-mcp"]
-
-[mcp_servers.shadcn]
-command = "npx"
-args = ["shadcn@latest", "mcp"]
 ```
 
 ### Shell 函数 {#shell-function}

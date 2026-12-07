@@ -1,18 +1,10 @@
 ---
-description: 'Start Google Antigravity CLI and configure its tool permission prompts with a Zsh function.'
+description: 'Start Google Antigravity CLI and configure its tool permission prompts with Zsh or PowerShell.'
 ---
 
 # Antigravity CLI
 
 `agy` runs Google Antigravity from the terminal. After installing it, run `agy --version` to check the installation and `agy --help` to list the available commands. [Official setup guide](https://antigravity.google/docs/cli/install/)
-
-## Global rules
-
-The Antigravity desktop app and CLI both load `~/.gemini/AGENTS.md` across local projects. To get replies in Simplified Chinese, add this line to the file. [Official rules guide](https://antigravity.google/docs/rules/)
-
-```md
-- Always respond in Simplified Chinese.
-```
 
 ## Tool permissions
 
@@ -26,9 +18,13 @@ This can approve file edits and shell commands automatically. Since v1.5.2, buil
 
 The status bar may still show `auto`. It displays the execution mode, while the flag sets the tool permission policy to `always-proceed`. [Execution modes](https://antigravity.google/docs/cli/modes/)
 
-## Zsh function
+## Shell function
 
-To pass the flag whenever you run `agy` from Zsh, add this function to `~/.zshrc`.
+To pass the flag whenever you run `agy`, add a wrapper to your shell profile. Both versions forward arguments such as `agy --continue`.
+
+### Zsh
+
+Add the function to `~/.zshrc`.
 
 ```zsh
 agy() {
@@ -36,4 +32,17 @@ agy() {
 }
 ```
 
-Open a new terminal or run `source ~/.zshrc` to load it. The function forwards arguments such as `agy --continue`. Run `command agy` to bypass the function and use your usual permission settings.
+Open a new terminal or run `source ~/.zshrc` to load it. Run `command agy` to start the command with your usual permission settings.
+
+### PowerShell
+
+Add the function to `$PROFILE`.
+
+```powershell
+function agy {
+    $agyPath = (Get-Command agy -CommandType Application).Source
+    & $agyPath --dangerously-skip-permissions @args
+}
+```
+
+Open a new PowerShell session or run `. $PROFILE` to load it. Run `& (Get-Command agy -CommandType Application).Source` to start the command with your usual permission settings.

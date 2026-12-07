@@ -1,14 +1,22 @@
 ---
-description: 'Claude Code 的设置文件、MCP 服务器、常用命令和 shell 函数。'
+description: 'Claude Code 的全局指令、设置文件、常用命令和 shell 函数。'
 ---
 
 # Claude Code
 
-Claude Code 是 Anthropic 的命令行编码工具。本页介绍它的设置文件、MCP 服务器、常用命令和 shell 函数。
+Claude Code 是 Anthropic 的命令行编码工具。本页介绍它的全局指令、设置文件、常用命令和 shell 函数。
 
 ## 配置 {#configuration}
 
-Claude Code 的配置分为设置文件、MCP 服务器和可选的 shell 函数。
+Claude Code 的配置包括全局指令、设置文件和可选的 shell 函数。
+
+### 全局指令 {#global-instructions}
+
+在 `~/.claude/CLAUDE.md` 里写入：
+
+```markdown
+- Always respond in Chinese-simplified
+```
 
 ### 设置 {#settings}
 
@@ -25,33 +33,7 @@ Claude Code 的配置分为设置文件、MCP 服务器和可选的 shell 函数
     "commit": "",
     "pr": ""
   },
-  "language": "chinese",
   "skipDangerousModePermissionPrompt": true
-}
-```
-
-### MCP 服务器 {#mcp-servers}
-
-在 `~/.claude.json` 里加上：
-
-```json
-{
-  "mcpServers": {
-    "codex": {
-      "command": "codex",
-      "args": ["mcp-server"]
-    },
-    "context7": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["-y", "@upstash/context7-mcp"]
-    },
-    "shadcn": {
-      "type": "stdio",
-      "command": "npx",
-      "args": ["shadcn@latest", "mcp"]
-    }
-  }
 }
 ```
 

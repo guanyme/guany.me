@@ -1,18 +1,20 @@
 ---
-description: '在终端启动 Google Antigravity CLI，并通过 Zsh 函数配置工具权限提示。'
+description: '在终端启动 Google Antigravity CLI，并通过 Zsh 或 PowerShell 配置工具权限提示。'
 ---
 
 # Antigravity CLI
 
 `agy` 是 Google Antigravity 的终端命令。安装后用 `agy --version` 检查版本，用 `agy --help` 查看可用命令。[官方安装指南](https://antigravity.google/docs/cli/install/)
 
-## 全局规则
+## 全局指令 {#global-instructions}
 
-Antigravity 桌面 App 和 CLI 都会读取 `~/.gemini/AGENTS.md`，规则适用于所有本地项目。要让 Agent 使用简体中文回复，在该文件中加入下面这行。[官方规则说明](https://antigravity.google/docs/rules/)
+Antigravity 桌面 App 和 CLI 共用 `~/.gemini/AGENTS.md`。在该文件里写入：
 
-```md
-- 始终使用简体中文回复。
+```markdown
+- Always respond in Chinese-simplified
 ```
+
+[官方规则说明](https://antigravity.google/docs/rules/)
 
 ## 工具权限
 
@@ -26,9 +28,13 @@ agy --dangerously-skip-permissions
 
 状态栏仍可能显示 `auto`，因为它显示的是执行模式。这个参数设置的是工具权限策略 `always-proceed`。[执行模式说明](https://antigravity.google/docs/cli/modes/)
 
-## Zsh 函数
+## Shell 函数 {#shell-function}
 
-如果希望每次在 Zsh 运行 `agy` 都带上这个参数，把以下函数加入 `~/.zshrc`。
+把函数加到 shell 的配置文件，就可以每次运行 `agy` 时带上这个参数。两种写法都能转发 `agy --continue` 等参数。
+
+### Zsh
+
+把函数加入 `~/.zshrc`。
 
 ```zsh
 agy() {
@@ -36,4 +42,17 @@ agy() {
 }
 ```
 
-新开终端或执行 `source ~/.zshrc` 后生效。函数会转发 `agy --continue` 等参数。运行 `command agy` 可以绕过函数，沿用原有的权限设置。
+新开终端或执行 `source ~/.zshrc` 后生效。运行 `command agy` 可以沿用原有的权限设置。
+
+### PowerShell
+
+把函数加入 `$PROFILE`。
+
+```powershell
+function agy {
+    $agyPath = (Get-Command agy -CommandType Application).Source
+    & $agyPath --dangerously-skip-permissions @args
+}
+```
+
+新开 PowerShell 或执行 `. $PROFILE` 后生效。运行 `& (Get-Command agy -CommandType Application).Source` 可以沿用原有的权限设置。
