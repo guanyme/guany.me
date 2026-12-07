@@ -16,7 +16,7 @@ Antigravity 桌面 App 和 CLI 共用 `~/.gemini/AGENTS.md`。在该文件里写
 
 [官方规则说明](https://antigravity.google/docs/rules/)
 
-## 工具权限
+## 工具权限 {#tool-permissions}
 
 如果只想在当前会话里跳过大部分工具审批提示，可以在信任的工作区运行以下命令。
 
