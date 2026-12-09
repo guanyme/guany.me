@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict'
-import { test } from 'node:test'
+import { afterEach, test, vi } from 'vitest'
 import { z } from 'zod'
 import { getRepoByName } from '../src/server/github.server.ts'
 import { cachedPublicData } from '../src/server/public-cache.server.ts'
 import { withRuntimeEnvironment } from '../src/server/runtime-environment.server.ts'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.useRealTimers()
+})
 
 const ttl = 60_000
 const repositoryResult = z.union([z.number(), z.null(), z.literal('unavailable')])
@@ -40,9 +45,9 @@ function lookup(name, binding, load, runtime = {}) {
   )
 }
 
-test('lookup outside the project snapshot distinguishes public, missing and unavailable repos', async (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: 100_000 })
-  t.mock.method(console, 'error', () => {})
+test('lookup outside the project snapshot distinguishes public, missing and unavailable repos', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 100_000 })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
   const repoTtl = 6 * 60 * 60_000
   for (const [slug, status, flags, expected] of [
     ['new.project', 200, {}, 'new.project'],
@@ -67,7 +72,7 @@ test('lookup outside the project snapshot distinguishes public, missing and unav
       private: false,
       ...flags,
     }
-    const upstream = t.mock.method(globalThis, 'fetch', async (url) => {
+    const upstream = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
       assert.equal(url, `https://api.github.com/repos/fixture/${slug}`)
       return Response.json(repo, { status })
     })
@@ -78,25 +83,25 @@ test('lookup outside the project snapshot distinguishes public, missing and unav
     try {
       const result = await lookupRepo()
       assert.equal(typeof result === 'object' && result ? result.name : result, expected)
-      assert.equal(upstream.mock.callCount(), 1)
+      assert.equal(upstream.mock.calls.length, 1)
       assert.equal(writes.length, expected === 'unavailable' ? 0 : 1)
       if (expected === 'unavailable') continue
 
-      t.mock.timers.tick(repoTtl - 1)
+      vi.advanceTimersByTime(repoTtl - 1)
       await lookupRepo()
-      assert.equal(upstream.mock.callCount(), 1)
-      t.mock.timers.tick(1)
+      assert.equal(upstream.mock.calls.length, 1)
+      vi.advanceTimersByTime(1)
       await lookupRepo()
-      assert.equal(upstream.mock.callCount(), 2)
+      assert.equal(upstream.mock.calls.length, 2)
     } finally {
-      upstream.mock.restore()
+      upstream.mockRestore()
     }
   }
 })
 
-test('an expired refresh cannot issue a put after a successor has acquired the lease', async (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: 100_000 })
-  t.mock.method(console, 'error', () => {})
+test('an expired refresh cannot issue a put after a successor has acquired the lease', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 100_000 })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
 
   // Both outcomes for each request and both completion orders after the first lease expires.
   for (const firstSucceeds of [false, true]) {
@@ -116,7 +121,7 @@ test('an expired refresh cannot issue a put after a successor has acquired the l
           })
           await started.promise
           executions.push({ job, finish })
-          if (slot === 0) t.mock.timers.tick(10_001)
+          if (slot === 0) vi.advanceTimersByTime(10_001)
         }
 
         for (const slot of [earlierCompletion, 1 - earlierCompletion]) {
@@ -133,9 +138,9 @@ test('an expired refresh cannot issue a put after a successor has acquired the l
   }
 })
 
-test('only a fresh or positively confirmed missing repository can return a negative result', async (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: 100_000 })
-  t.mock.method(console, 'error', () => {})
+test('only a fresh or positively confirmed missing repository can return a negative result', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 100_000 })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
 
   for (const refreshAfter of [99_999, 100_000, 100_001]) {
     const name = `negative-${refreshAfter}`
@@ -159,9 +164,9 @@ test('only a fresh or positively confirmed missing repository can return a negat
   }
 })
 
-test('an expired positive remains available through a failed refresh', async (t) => {
-  t.mock.timers.enable({ apis: ['Date'], now: 100_000 })
-  t.mock.method(console, 'error', () => {})
+test('an expired positive remains available through a failed refresh', async () => {
+  vi.useFakeTimers({ toFake: ['Date'], now: 100_000 })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
 
   for (const background of [false, true]) {
     const { binding, writes } = recordWrites({ value: 7, refreshAfter: 99_999 })
@@ -189,9 +194,9 @@ test('an expired positive remains available through a failed refresh', async (t)
   }
 })
 
-test('concurrent lookups share the refreshed outcome instead of returning an expired negative', async (t) => {
-  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100_000 })
-  t.mock.method(console, 'error', () => {})
+test('concurrent lookups share the refreshed outcome instead of returning an expired negative', async () => {
+  vi.useFakeTimers({ toFake: ['Date', 'setTimeout'], now: 100_000 })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
 
   for (const outcome of [2, null, 'unavailable']) {
     const name = `shared-negative-${outcome}`
@@ -209,7 +214,7 @@ test('concurrent lookups share the refreshed outcome instead of returning an exp
     await new Promise((ready) => setImmediate(ready))
     finish.resolve()
     assert.equal(await leader, outcome)
-    t.mock.timers.tick(50)
+    vi.advanceTimersByTime(50)
     assert.equal(await follower, outcome)
     assert.deepEqual(writes, outcome === 'unavailable' ? [] : [[`public-data:v1:${name}`, outcome]])
   }

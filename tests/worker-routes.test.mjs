@@ -3,13 +3,14 @@ import { createHash } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { get as httpGet } from 'node:http'
 import { get as httpsGet } from 'node:https'
-import { test } from 'node:test'
+import { test } from 'vitest'
 import { z } from 'zod'
 
 const origin = process.env.WORKER_PREVIEW_URL ?? 'http://127.0.0.1:4179'
 
 // The Node.js build has no prerendered documents or Workers asset headers.
-const workerOnly = { skip: process.env.TEST_RUNTIME === 'node' }
+const isNodeRuntime = process.env.TEST_RUNTIME === 'node'
+const workerOnly = test.skipIf(isNodeRuntime)
 
 test('public GitHub API responses match the OpenAPI contract', async () => {
   const { paths } = await fetch(new URL('/openapi.json', origin)).then((response) =>
@@ -328,7 +329,7 @@ for (const scenario of cases) {
     assert.equal(response.headers.get('location'), scenario.location ?? null)
     if (scenario.htmlLang) assert.match(response.headers.get('content-type') ?? '', /^text\/html\b/)
     if (scenario.media) assert.equal(response.headers.get('content-type'), scenario.media)
-    if (scenario.static && !workerOnly.skip)
+    if (scenario.static && !isNodeRuntime)
       assert.equal(response.headers.get('x-html-cache'), 'STATIC')
     if (scenario.vary) assert.match(response.headers.get('vary') ?? '', /Accept-Language, Cookie/i)
     if (scenario.setCookie) {
@@ -390,7 +391,7 @@ test('every public Markdown document is selected by URL and leaves language pref
   }
 })
 
-test('Chinese pages honor the path without storing a language preference', workerOnly, async () => {
+workerOnly('Chinese pages honor the path without storing a language preference', async () => {
   for (const path of ['/zh', '/zh/uses']) {
     const url = new URL(path, origin)
     const get = url.protocol === 'https:' ? httpsGet : httpGet
@@ -443,7 +444,7 @@ test('direct project search links keep the keyword as literal text', async () =>
   }
 })
 
-test('fingerprinted assets stay fresh in the browser', workerOnly, async () => {
+workerOnly('fingerprinted assets stay fresh in the browser', async () => {
   const home = await fetch(new URL('/uses', origin), { headers: { 'Accept-Language': 'en' } })
   const html = await home.text()
   const preload = html.match(/<link rel="preload" as="style" href="([^"]+)"/)
@@ -461,7 +462,7 @@ test('fingerprinted assets stay fresh in the browser', workerOnly, async () => {
   assert.doesNotMatch(avatar.headers.get('cache-control') ?? '', /immutable/)
 })
 
-test('prerendered HTML keeps language preference and cookies isolated', workerOnly, async () => {
+workerOnly('prerendered HTML keeps language preference and cookies isolated', async () => {
   for (const [path, locale] of [
     ['/', 'en'],
     ['/zh', 'zh'],
@@ -567,9 +568,8 @@ test('the English docs index alias reaches the English document in one redirect'
   assert.match(await document.text(), /<html lang="en"[ >]/)
 })
 
-test(
+workerOnly(
   'homepage renders the profile and localized projects without router hydration',
-  workerOnly,
   async () => {
     const snapshot = JSON.parse(
       await readFile(
@@ -649,7 +649,7 @@ test(
   },
 )
 
-test('project index ships static HTML that keeps its interactive filter', workerOnly, async () => {
+workerOnly('project index ships static HTML that keeps its interactive filter', async () => {
   for (const [path, locale] of [
     ['/projects', 'en'],
     ['/zh/projects', 'zh'],
@@ -668,7 +668,7 @@ test('project index ships static HTML that keeps its interactive filter', worker
 test('pages, API responses, and assets send security headers', async () => {
   for (const path of ['/', '/projects?keyword=guany', '/docs/herdr', '/llms.txt', '/avatar.png']) {
     const { headers } = await fetch(new URL(path, origin), { headers: { 'Accept-Language': 'en' } })
-    if (path !== '/avatar.png' || !workerOnly.skip) {
+    if (path !== '/avatar.png' || !isNodeRuntime) {
       assert.match(headers.get('content-security-policy') ?? '', /frame-ancestors 'none'/, path)
     }
     assert.equal(headers.get('x-frame-options'), 'DENY', path)
@@ -723,7 +723,7 @@ test('homepage wallpaper endpoint accepts only supported locales', async () => {
   assert.equal(invalid.status, 400)
 })
 
-test('Uses ships compressed static HTML with a native copy control', workerOnly, async () => {
+workerOnly('Uses ships compressed static HTML with a native copy control', async () => {
   const url = new URL('/uses', origin)
   const identity = await fetch(url, {
     headers: { 'Accept-Language': 'en', 'Accept-Encoding': 'gzip;q=0, identity' },

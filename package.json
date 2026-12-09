@@ -17,12 +17,13 @@
     "deploy": "pnpm run build && wrangler deploy",
     "typecheck": "paraglide-js compile && pnpm run worker:types && tsc --noEmit",
     "worker:types": "mkdir -p .wrangler && wrangler types .wrangler/worker-configuration.d.ts --include-main-module false",
-    "test:routes": "node --test tests/worker-routes.test.mjs",
-    "test:properties": "node --test tests/cache-properties.test.mjs",
+    "test": "vitest run --project unit",
+    "test:routes": "vitest run --project worker",
+    "test:properties": "pnpm test tests/cache-properties.test.mjs",
     "lint": "oxlint src tests",
     "format": "oxfmt .",
     "format:check": "oxfmt --check .",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "check:worker": "bash scripts/check-worker.sh"
   },
   "dependencies": {
@@ -75,6 +76,7 @@
     "shadcn": "^4.23.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
+    "vitest": "^5.1.2",
     "wrangler": "4.168.0"
   },
   "engines": {
