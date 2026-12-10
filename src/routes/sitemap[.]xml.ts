@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { docsConfig } from '#/lib/docs-config'
+import { informationPageSlugs } from '#/lib/information-pages'
 import { siteUrl } from '#/lib/site'
 import { baseLocale, locales, localizeUrl } from '#/paraglide/runtime.js'
 import { getContent } from '#/server/docs.server'
@@ -18,7 +19,7 @@ export const Route = createFileRoute('/sitemap.xml')({
               return doc ? [sitemapEntry(`/docs/${slug}`, doc.lastUpdated)] : []
             }),
           ),
-          ...['/about', '/contact', '/privacy', '/api-docs'].map((path) => sitemapEntry(path)),
+          ...informationPageSlugs.map((slug) => sitemapEntry('/' + slug)),
           sitemapEntry('/projects'),
           ...repos.map(({ name, updated_at }) =>
             sitemapEntry(`/projects/${encodeURIComponent(name)}`, updated_at),

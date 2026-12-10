@@ -1,4 +1,5 @@
 import { defineConfig } from '@inlang/paraglide-js'
+import { informationPageSlugs } from '../src/lib/information-pages.ts'
 
 const negotiated = ['cookie', 'preferredLanguage', 'baseLocale']
 
@@ -15,7 +16,6 @@ export default defineConfig({
     { match: '/docs/:path(.*)?', strategy: negotiated },
     { match: '/projects/:path(.*)?', strategy: negotiated },
     { match: '/uses{/}?', strategy: negotiated },
-    { match: '/about{/}?', strategy: negotiated },
-    { match: '/contact{/}?', strategy: negotiated },
+    ...informationPageSlugs.map((slug) => ({ match: `/${slug}{/}?`, strategy: negotiated })),
   ],
 })

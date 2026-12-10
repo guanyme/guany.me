@@ -6,6 +6,7 @@ import {
   setResponseHeader,
 } from '@tanstack/react-start/server'
 import { docsIndexSlug } from '#/lib/docs-config'
+import { isInformationPageSlug } from '#/lib/information-pages'
 import { chinesePathWithoutLanguageHeader } from '#/lib/public-documents'
 import {
   baseLocale,
@@ -28,8 +29,8 @@ const canonicalLocaleMiddleware = createMiddleware().server(
     const explicitLocale = isLocale(url.pathname.split('/')[1])
     const unlocalizedPath = explicitLocale ? deLocalizeUrl(url).pathname : url.pathname
     const pathname = unlocalizedPath.replace(/\/+$/, '') || '/'
-    const sitePage = /^\/(?:docs(?:\/.*)?|projects(?:\/.*)?|uses|about|contact)?$/
-    if (!sitePage.test(pathname)) return next()
+    const sitePage = /^\/(?:docs(?:\/.*)?|projects(?:\/.*)?|uses)?$/
+    if (!sitePage.test(pathname) && !isInformationPageSlug(pathname.slice(1))) return next()
 
     const locale = getLocale()
     const canonicalPath = pathname === '/docs' ? `/docs/${docsIndexSlug}` : pathname

@@ -1,12 +1,13 @@
 import { createFileRoute, notFound } from '@tanstack/react-router'
 import { MarkdownView } from '#/components/markdown/markdown-view'
+import { isInformationPageSlug } from '#/lib/information-pages'
 import { siteHead } from '#/lib/site'
 import { getDocumentForRoute } from '#/server/docs.functions'
 
 export const Route = createFileRoute('/{-$locale}/$info')({
   params: {
     parse: ({ info }) => {
-      if (info === 'about' || info === 'contact' || info === 'privacy' || info === 'api-docs') {
+      if (isInformationPageSlug(info)) {
         return { info }
       }
       return false

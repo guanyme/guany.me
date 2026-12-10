@@ -5,6 +5,7 @@ import { get as httpGet } from 'node:http'
 import { get as httpsGet } from 'node:https'
 import { test } from 'vitest'
 import { z } from 'zod'
+import { informationPageSlugs } from '../src/lib/information-pages.ts'
 
 const origin = process.env.WORKER_PREVIEW_URL ?? 'http://127.0.0.1:4179'
 
@@ -763,7 +764,9 @@ test('negotiates Markdown without replacing public HTML or the 404 status', asyn
   }
 })
 
-test.each(['/about', '/contact'])('%s negotiates language like the homepage', async (path) => {
+const infoPages = informationPageSlugs.map((slug) => '/' + slug)
+
+test.each(infoPages)('%s negotiates language like the homepage', async (path) => {
   const visit = (pathname, headers) =>
     fetch(new URL(pathname, origin), { headers, redirect: 'manual' })
 
