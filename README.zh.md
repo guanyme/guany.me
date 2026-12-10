@@ -24,12 +24,12 @@ pnpm install --frozen-lockfile
 
 ```sh
 pnpm build
-pnpm preview --ip 127.0.0.1 --port 4179
+pnpm preview --host 127.0.0.1 --port 4179
 ```
 
-在另一个终端运行 `pnpm test:routes`。预览地址不同时，用 `WORKER_PREVIEW_URL` 指定。可在 `.dev.vars` 配置本地使用的 `GITHUB_TOKEN` 和 `SITE_CONFIG_URL`。预览环境的 `PUBLIC_DATA_CACHE` KV 绑定使用本地存储。
+可在 `.dev.vars` 配置本地使用的 `GITHUB_TOKEN` 和 `SITE_CONFIG_URL`。Vite 预览使用本地绑定。运行 `pnpm check:worker` 可验证全部路由，包括 HTTP 压缩。
 
-Workers Builds 在部署 `main` 或创建分支预览前运行 `pnpm check:worker`。命令只构建一次，并在本地 Worker 中运行路由测试。在 Worker 设置中将 `GITHUB_TOKEN` 和 `SITE_CONFIG_URL` 配置为运行时密钥。
+在 Workers Builds 中，生产分支的构建命令使用 `pnpm check:worker`，部署命令使用 `pnpm exec cf deploy --prebuilt --no-provision`。在 Worker 设置中将 `GITHUB_TOKEN` 和 `SITE_CONFIG_URL` 配置为运行时密钥。
 
 ### Docker
 

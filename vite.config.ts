@@ -9,7 +9,7 @@ import { writeStaticDocument } from './scripts/prerender-document.ts'
 import { prerenderedPages } from './src/lib/public-documents.ts'
 import { sitePlugins } from './vite.shared.ts'
 
-const config = defineConfig({
+export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
@@ -27,5 +27,3 @@ const config = defineConfig({
     viteReact(),
   ],
 })
-
-export default config

@@ -4,6 +4,7 @@ dist
 .output
 .tanstack
 .wrangler
+.cloudflare
 .env*
 .dev.vars*
 **/.env*

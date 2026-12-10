@@ -24,12 +24,12 @@ Use the production bundle to preview the Worker locally.
 
 ```sh
 pnpm build
-pnpm preview --ip 127.0.0.1 --port 4179
+pnpm preview --host 127.0.0.1 --port 4179
 ```
 
-In a second terminal, run `pnpm test:routes`. Set `WORKER_PREVIEW_URL` to test another preview address. Use `.dev.vars` for optional local settings such as `GITHUB_TOKEN` and `SITE_CONFIG_URL`. The `PUBLIC_DATA_CACHE` KV binding uses local storage in the preview.
+Use `.dev.vars` for optional local settings such as `GITHUB_TOKEN` and `SITE_CONFIG_URL`. Vite preview runs with local bindings. Run `pnpm check:worker` for the full route suite, including HTTP compression.
 
-Workers Builds runs `pnpm check:worker` before deploying `main` or creating a branch preview. The command builds once and runs the route tests in a local Worker. Configure `GITHUB_TOKEN` and `SITE_CONFIG_URL` as runtime secrets in the Worker settings.
+For the production branch in Workers Builds, set the build command to `pnpm check:worker` and the deploy command to `pnpm exec cf deploy --prebuilt --no-provision`. Configure `GITHUB_TOKEN` and `SITE_CONFIG_URL` as runtime secrets in the Worker settings.
 
 ### Docker
 

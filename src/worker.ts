@@ -4,7 +4,7 @@ import { withSecurityHeaders } from '#/lib/security-headers'
 import { servePublicHtml } from '#/server/public-html-cache.server'
 import { withRuntimeEnvironment } from '#/server/runtime-environment.server'
 
-// Bindings and vars come from `wrangler types`. Secrets are optional locally, so declare them here.
+// Bindings and vars come from `cf workers types`. Secrets are optional locally, so declare them here.
 type WorkerEnv = Env & { GITHUB_TOKEN?: string; SITE_CONFIG_URL?: string }
 
 async function serveWebsite(request: Request, env: WorkerEnv, ctx: ExecutionContext) {

@@ -1,5 +1,7 @@
 import { appendFile, readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 import { gzipSync } from 'node:zlib'
+import { getWorkerAssetsDir } from '@cloudflare/build-output-utils'
 import { isScriptlessDocument, publicDocumentAsset } from '../src/lib/public-documents.ts'
 import { storedDocumentPolicy } from '../src/lib/security-headers.ts'
 
@@ -31,11 +33,12 @@ export async function writeStaticDocument(path: string, source: string) {
       .replace(' data-home-wallpaper=', ' data-home-wallpaper-pending="" data-home-wallpaper=')
       .replace('</body>', `<script>${script}</script></body>`)
   }
-  await writeFile(`dist/client${asset}`, document)
-  await writeFile(`dist/client${asset}.gz`, gzipSync(document))
+  const assetsDir = getWorkerAssetsDir(process.cwd())
+  await writeFile(join(assetsDir, asset), document)
+  await writeFile(join(assetsDir, asset + '.gz'), gzipSync(document))
   const policy = await storedDocumentPolicy(document)
   const rules = [asset, asset + '.gz'].map(
     (file) => `\n${file}\n  ! Content-Security-Policy\n  Content-Security-Policy: ${policy}\n`,
   )
-  await appendFile('dist/client/_headers', rules.join(''))
+  await appendFile(join(assetsDir, '_headers'), rules.join(''))
 }

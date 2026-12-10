@@ -7,16 +7,16 @@
     "#/*": "./src/*"
   },
   "scripts": {
-    "dev": "vite dev --port 3000",
+    "dev": "cf dev -- --port 3000",
     "generate-routes": "pnpm build",
-    "build": "node scripts/generate-content-timestamps.mjs && node scripts/refresh-home-snapshot.mjs && vite build",
+    "build": "node scripts/generate-content-timestamps.mjs && node scripts/refresh-home-snapshot.mjs && cf build",
     "refresh:home": "node scripts/refresh-home-snapshot.mjs --save",
     "build:node": "vite build --config vite.node.config.ts",
     "start:node": "node .output/server/index.mjs",
-    "preview": "wrangler dev --persist-to .wrangler/state",
-    "deploy": "pnpm run build && wrangler deploy",
+    "preview": "vite preview",
+    "deploy": "pnpm run build && cf deploy --prebuilt --no-provision",
     "typecheck": "paraglide-js compile && pnpm run worker:types && tsc --noEmit",
-    "worker:types": "mkdir -p .wrangler && wrangler types .wrangler/worker-configuration.d.ts --include-main-module false",
+    "worker:types": "cf workers types",
     "test": "vitest run --project unit",
     "test:routes": "vitest run --project worker",
     "test:properties": "pnpm test test/cache-properties.test.mjs",
@@ -60,7 +60,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.70.2",
+    "@cloudflare/build-output-utils": "1.0.0",
+    "@cloudflare/vite-plugin": "2.0.1",
     "@inlang/paraglide-js": "3.2.2",
     "@tanstack/devtools-vite": "0.8.6",
     "@tanstack/react-devtools": "0.10.14",
@@ -70,14 +71,15 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "cf": "1.0.0",
+    "miniflare": "5.20261207.1",
     "nitro": "3.0.261103-rc",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
     "shadcn": "^4.23.0",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
-    "vitest": "^5.1.2",
-    "wrangler": "4.168.0"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": "26.x"
