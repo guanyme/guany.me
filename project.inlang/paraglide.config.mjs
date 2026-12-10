@@ -15,5 +15,7 @@ export default defineConfig({
     { match: '/docs/:path(.*)?', strategy: negotiated },
     { match: '/projects/:path(.*)?', strategy: negotiated },
     { match: '/uses{/}?', strategy: negotiated },
+    { match: '/about{/}?', strategy: negotiated },
+    { match: '/contact{/}?', strategy: negotiated },
   ],
 })

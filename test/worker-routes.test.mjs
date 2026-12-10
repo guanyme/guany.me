@@ -763,6 +763,35 @@ test('negotiates Markdown without replacing public HTML or the 404 status', asyn
   }
 })
 
+test.each(['/about', '/contact'])('%s negotiates language like the homepage', async (path) => {
+  const visit = (pathname, headers) =>
+    fetch(new URL(pathname, origin), { headers, redirect: 'manual' })
+
+  for (const headers of [
+    { 'Accept-Language': 'zh-CN' },
+    { 'Accept-Language': 'en', Cookie: 'PARAGLIDE_LOCALE=zh' },
+  ]) {
+    const response = await visit(path, headers)
+    assert.equal(response.status, 307)
+    assert.equal(response.headers.get('location'), '/zh' + path)
+    assert.match(response.headers.get('vary') ?? '', /Accept-Language, Cookie/i)
+    await response.body?.cancel()
+  }
+
+  for (const headers of [{}, { 'Accept-Language': 'zh-CN', Cookie: 'PARAGLIDE_LOCALE=en' }]) {
+    const response = await visit(path, headers)
+    assert.equal(response.status, 200)
+    assert.match(await response.text(), /<html lang="en"[ >]/)
+  }
+
+  const explicitChinese = await visit('/zh' + path, {
+    'Accept-Language': 'en',
+    Cookie: 'PARAGLIDE_LOCALE=en',
+  })
+  assert.equal(explicitChinese.status, 200)
+  assert.match(await explicitChinese.text(), /<html lang="zh"[ >]/)
+})
+
 test('publishes site information and a discoverable API reference', async () => {
   for (const path of [
     '/about',
