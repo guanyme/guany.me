@@ -1,6 +1,6 @@
 import { configDefaults, defineConfig } from 'vitest/config'
 
-const workerTest = 'tests/worker-routes.test.mjs'
+const workerTest = 'test/worker-routes.test.mjs'
 
 export default defineConfig({
   test: {
@@ -8,7 +8,7 @@ export default defineConfig({
       {
         test: {
           name: 'unit',
-          include: ['tests/**/*.test.{mjs,ts}'],
+          include: ['test/**/*.test.{mjs,ts}'],
           exclude: [...configDefaults.exclude, workerTest],
         },
       },
